@@ -50,6 +50,7 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .c-off,.c-rest{background:light-dark(#fbf0c9,#3d3418);color:light-dark(#7a5a00,#f1dc9a)}.c-rest{cursor:default}
 .c-toil,.c-toil_earned{background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
 .chip[draggable=true]{cursor:grab}
+.ttag{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:700;background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
 .chip.prop{border-left:6px solid var(--pc);padding-left:6px}.chip .pn{display:block;font-weight:700;font-size:12px;letter-spacing:.01em;color:var(--ink)}
 .chip .pn i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc);margin-right:4px;vertical-align:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}.legend span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.rota td.drop{outline:2px dashed var(--navy);outline-offset:-3px;background:var(--navyt)}
@@ -252,11 +253,11 @@ const WINDOWS={'Frognal':['09:00','14:00'],'Cleveland':['10:00','14:00']};
 const BUSY={1:'Monday (linen change)',4:'Thursday (linen change)',5:'Friday (busy day at 1GS)'};
 const PROPS={'Cleveland':'#E3B92F','35 MHS':'#E58E6B','Frognal':'#6FAE6A','5PP':'#8E7CC3'};
 const propColor=l=>l&&l!=='1GS'?(PROPS[l]||'#8a93a3'):null;
-function chip(e){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==='pending';
+function chip(e,tags){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==='pending';
  const pc=(t==='shift'||t==='training')?propColor(e.location):null;
  const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',pc?'':e.location,e.note].filter(Boolean).join(' · ');
  const dr=canEdit()&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
- return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}</button>`}
+ return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}${tags&&tags.length?tags.map(x=>`<span class="ttag" data-te="${esc(x.id)}">➕ TOIL${Number(x.days)>1?' +'+hfmt(Number(x.days)):''}</span>`).join(''):''}</button>`}
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
 const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence</span>`:'';
@@ -330,7 +331,11 @@ function renderRota(){
  const away=[];
  for(const s of list){const ds=days.filter(d=>forDay(s.id,iso(d)).some(e=>e.kind==='holiday'||e.kind==='sick'));if(ds.length){const typ=forDay(s.id,iso(ds[0])).find(e=>e.kind==='holiday'||e.kind==='sick').kind;away.push(`${esc(s.name)} (${typ==='sick'?'sick':'holiday'} ${esc(ds.length===1?fmtL(ds[0]):fmtL(ds[0])+' to '+fmtL(ds[ds.length-1]))})`)}}
  $('#away').hidden=!away.length;$('#away').innerHTML='Away this week: '+away.join(', ');
- const cellInner=(s,d)=>{const es=forDay(s.id,iso(d));return es.length?es.map(chip).join(''):(restDay(s,d)?'<span class="chip c-rest"><b>🛏️ Day off</b></span>':'')};
+ const cellInner=(s,d)=>{const es=forDay(s.id,iso(d));if(!es.length)return restDay(s,d)?'<span class="chip c-rest"><b>🛏️ Day off</b></span>':'';
+  const earned=es.filter(e=>e.kind==='toil_earned'),rest=es.filter(e=>e.kind!=='toil_earned');
+  const host=rest.find(e=>e.kind==='shift'||e.kind==='training');
+  if(host&&earned.length)return rest.map(e=>chip(e,e===host?earned:null)).join('');
+  return es.map(e=>chip(e)).join('')};
  let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs" style="text-align:right">Hours</th>':''}</tr></thead><tbody>`;
  for(const s of list){let tot=0;
   h+=`<tr><th class="who">${esc(s.name)}<span class="role">${esc(s.job_title||'')}</span></th>`;
@@ -496,6 +501,7 @@ function openEntry(e,sid,ds){
  syncType();$('#dlgE').showModal();
 }
 $('#grid').addEventListener('click',ev=>{
+ const tg=ev.target.closest('[data-te]');if(tg){openEntry(entries.find(x=>x.id===tg.dataset.te));return}
  const c=ev.target.closest('.chip[data-e]');if(c){openEntry(entries.find(x=>x.id===c.dataset.e));return}
  const td=ev.target.closest('td.day,.drow');if(td&&canEdit())openEntry(null,td.dataset.s,td.dataset.d);
 });
@@ -537,7 +543,7 @@ $('#copytxt').onclick=async()=>{
  const days=[...Array(7)].map((_,i)=>addDays(week,i));const tn=teams.find(x=>x.id===team)?.name||'';
  let t=`${tn} rota, week of ${fmt(days[0])}\n`;
  for(const d of days){t+=`\n${fmtL(d).toUpperCase()}${inRes(iso(d))?' (in residence)':''}\n`;
-  for(const s of roster()){const es=forDay(s.id,iso(d));const txt=es.length?es.map(e=>label(e)+(e.location?' ('+e.location+')':'')).join(', '):(restDay(s,d)?'🛏️ Day off':'');if(txt)t+=`${s.name}: ${txt}\n`}}
+  for(const s of roster()){const es=forDay(s.id,iso(d));const ew=es.filter(e=>e.kind!=='toil_earned');const txt=ew.length?ew.map(e=>label(e)+(e.location?' ('+e.location+')':'')).join(', '):(restDay(s,d)?'🛏️ Day off':'');if(txt)t+=`${s.name}: ${txt}\n`}}
  try{await navigator.clipboard.writeText(t);toast('Copied, paste into WhatsApp')}catch{toast('Copy was blocked')}
 };
 
