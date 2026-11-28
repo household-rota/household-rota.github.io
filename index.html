@@ -247,7 +247,7 @@ function label(e){const t=TYPES[e.kind]?e.kind:'shift';
  if((t==='shift'||t==='training')&&e.start_time&&e.end_time)return hm(e.start_time)+'-'+hm(e.end_time);
  if(t==='toil_earned')return 'TOIL +'+hfmt(Number(e.days)||0);
  return (EMO[t]||'')+TYPES[t]+(e.half_day?' (half)':'')+(t==='toil'&&e.toil_for?' for '+fmt(parse(e.toil_for)):'')}
-const MAX5=['Frognal','Cleveland'];
+const WINDOWS={'Frognal':['09:00','14:00'],'Cleveland':['10:00','14:00']};
 const BUSY={1:'Monday (linen change)',4:'Thursday (linen change)',5:'Friday (busy day at 1GS)'};
 const PROPS={'Cleveland':'#E3B92F','35 MHS':'#E58E6B','Frognal':'#6FAE6A','5PP':'#8E7CC3'};
 const propColor=l=>l&&l!=='1GS'?(PROPS[l]||'#8a93a3'):null;
@@ -425,8 +425,8 @@ function syncType(){const t=$('#eType').value;const timed=t==='shift'||t==='trai
  $('#eForL').hidden=t!=='toil';
  const fd=$('#eFrom').value;let warn='';
  if((t==='off'||t==='holiday'||t==='toil')&&fd){const td=$('#eTo').value||fd;for(let d=parse(fd);d<=parse(td);d=addDays(d,1)){if(inRes(iso(d))&&BUSY[d.getDay()]){warn='Heads up: this includes a '+BUSY[d.getDay()]+' while the client is in residence.';break}}}
- if(timed){const loc=$('#eSite').value.trim();if(MAX5.includes(loc)){const m=mins($('#eEnd').value)-mins($('#eStart').value)-(Number($('#eBrk').value)||0);
-  if(m>300||$('#eStart').value!=='09:30')warn=loc+' days are a maximum of 5 hours from 09:30 (09:30 to 14:30).'}}
+ if(timed){const loc=$('#eSite').value.trim(),wd=WINDOWS[loc];if(wd&&(mins($('#eStart').value)<mins(wd[0])||mins($('#eEnd').value)>mins(wd[1])||mins($('#eEnd').value)<mins($('#eStart').value)))
+  warn=loc+' days run '+wd[0]+' to '+wd[1]+' at most.'}
  $('#eWarn').hidden=!warn;$('#eWarn').textContent=warn;
  $('#eDaysL').hidden=t!=='toil_earned';$('#eHalfL').hidden=!(t==='holiday'||t==='toil'||t==='sick')}
 $('#eType').onchange=syncType;$('#eFrom').addEventListener('change',syncType);$('#eTo').addEventListener('change',syncType);['#eSite','#eStart','#eEnd','#eBrk'].forEach(id=>$(id).addEventListener('change',syncType));
