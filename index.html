@@ -200,7 +200,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <p class="note" style="margin:0" id="pMsg"></p>
 </div><div class="acts"><button type="button" class="b" data-close>Cancel</button><button class="b p">Save</button></div></form></dialog>
 <dialog id="dlgR"><form id="fR"><h3 id="rTitle">Request holiday</h3><div class="f">
- <div class="two"><label>From<input type="date" id="rFrom" required></label><label>To<input type="date" id="rTo" required></label></div>
+ <div class="two"><label><span id="rFromT">From</span><input type="date" id="rFrom" required></label><label id="rToL">To<input type="date" id="rTo"></label></div>
  <label id="rForL">Which day is this TOIL for?<input type="date" id="rFor"></label>
  <label id="rHalfL" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="rHalf" style="width:auto;min-height:0">Half day (one day only)</label>
  <label>Note (optional)<input id="rNote" autocomplete="off" placeholder="Anything your manager should know"></label>
@@ -426,7 +426,7 @@ $('#prev').onclick=()=>{week=addDays(week,-7);render()};$('#next').onclick=()=>{
 $('#year').onchange=render;
 
 /* ---------- entry dialog ---------- */
-function syncType(){const t=$('#eType').value;const timed=t==='shift'||t==='training';const range=RANGE.includes(t);
+function syncType(){const t=$('#eType').value;const timed=t==='shift'||t==='training';const range=RANGE.includes(t)&&t!=='toil';
  $('#eTimes').hidden=!timed;$('#eMore').hidden=!timed;$('#eToL').hidden=!range;$('#eRepL').hidden=!timed||!!editing;
  $('#ePresetsL').hidden=!timed||!presets.length||!canEdit();
  if(timed){const r=inRes($('#eFrom').value);const ps=presets.slice().sort((a,b)=>((a.mode==='residence')===r?0:1)-((b.mode==='residence')===r?0:1)||a.sort_order-b.sort_order);
@@ -439,7 +439,7 @@ function syncType(){const t=$('#eType').value;const timed=t==='shift'||t==='trai
   $('#eSwap').innerHTML=others.length?others.map(x=>`<option value="${esc(x.id)}">${esc((sById(x.staff_id)?.name||'')+' ('+label(x)+')')}</option>`).join(''):'<option value="">No one else on shift</option>';$('#eSwapBtn').disabled=!others.length}
  $('#eSwapL').hidden=!se;
  $('#eForL').hidden=t!=='toil';
- const LBL={shift:['Date'],training:['Date'],off:['First day off','Last day off'],holiday:['First day of holiday','Last day'],sick:['First day sick','Last day'],toil:['Day off (TOIL taken)','Last day off'],toil_earned:['Day worked']};
+ const LBL={shift:['Date'],training:['Date'],off:['First day off','Last day off'],holiday:['First day of holiday','Last day'],sick:['First day sick','Last day'],toil:['Day off'],toil_earned:['Day worked']};
  const lb=LBL[t]||['Date','To'];$('#eFromT').textContent=lb[0];$('#eToT').textContent=lb[1]||'To';
  const fd=$('#eFrom').value;let warn='';
  if((t==='off'||t==='holiday'||t==='toil')&&fd){const td=$('#eTo').value||fd;for(let d=parse(fd);d<=parse(td);d=addDays(d,1)){if(inRes(iso(d))&&BUSY[d.getDay()]){warn='Heads up: this includes a '+BUSY[d.getDay()]+' while the client is in residence.';break}}}
@@ -514,7 +514,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 let saving=false;
 $('#fE').addEventListener('submit',async ev=>{
  ev.preventDefault();if(!canEdit()||saving)return;saving=true;setTimeout(()=>saving=false,3000);
- const t=$('#eType').value,timed=t==='shift'||t==='training',range=RANGE.includes(t);
+ const t=$('#eType').value,timed=t==='shift'||t==='training',range=RANGE.includes(t)&&t!=='toil';
  const from=$('#eFrom').value;let to=range?($('#eTo').value||from):from;if(to<from)to=from;
  const half=$('#eHalf').checked&&(t==='holiday'||t==='toil'||t==='sick')&&from===to;
  const row={team_id:team,staff_id:$('#eStaff').value,kind:t,date_from:from,date_to:to,note:$('#eNote').value.trim()||null,half_day:half,
@@ -570,11 +570,11 @@ $('#sDel').onclick=async()=>{const b=$('#sDel');if(b.textContent==='Remove'){b.t
 document.querySelector('.reqbtns').addEventListener('click',ev=>{const b=ev.target.closest('[data-req]');if(!b)return;
  reqKind=b.dataset.req;const ts=todayS();$('#rTitle').textContent=REQ[reqKind];
  $('#rFrom').value=ts;$('#rTo').value=ts;$('#rHalf').checked=false;$('#rNote').value='';
- $('#rForL').hidden=reqKind!=='toil';$('#rFor').value='';$('#rFor').required=reqKind==='toil';
+ $('#rForL').hidden=reqKind!=='toil';$('#rToL').hidden=reqKind==='toil';$('#rFromT').textContent=reqKind==='toil'?'Day off':'From';$('#rFor').value='';$('#rFor').required=reqKind==='toil';
  $('#rHint').textContent=reqKind==='sick'?'Your manager will see this straight away.':'Your manager will approve or decline this. You can follow it here.';
  $('#rSend').textContent=reqKind==='sick'?'Report':'Send request';$('#dlgR').showModal()});
 $('#fR').addEventListener('submit',async ev=>{ev.preventDefault();const me=myStaff();if(!me||saving)return;
- const from=$('#rFrom').value;let to=$('#rTo').value||from;if(to<from)to=from;
+ const from=$('#rFrom').value;let to=reqKind==='toil'?from:($('#rTo').value||from);if(to<from)to=from;
  if(reqKind==='holiday'||reqKind==='toil'){const b=balances(me,new Date().getFullYear());const n=workDaysAll({date_from:from,date_to:to,half_day:$('#rHalf').checked},me);
   if(reqKind==='toil'&&n>b.toil){$('#rHint').textContent=`You have ${hfmt(b.toil)} TOIL days available. You can still send it, your manager will decide.`;if(!$('#fR').dataset.warned){$('#fR').dataset.warned='1';return}}}
  delete $('#fR').dataset.warned;
