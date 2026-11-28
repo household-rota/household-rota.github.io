@@ -70,6 +70,9 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:5px 11px;cursor:pointer;min-height:34px}
 .presets button.r{border-color:var(--rose)}.presets button small{color:var(--mute);margin-left:4px}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end;margin-top:10px}
+.help{max-width:720px;font-size:16px}.help h2{font-size:22px;margin:0 0 6px}.help h3{font-size:18px;margin:22px 0 6px;color:var(--navyi)}.help li{margin:4px 0}.help ol,.help ul{padding-left:22px;margin:0}
+.key{display:grid;gap:8px}.key>div{display:flex;align-items:center;gap:10px;font-size:15px}.key .chip{width:150px;flex:none;margin:0;cursor:default}.key .resb{width:150px;flex:none;text-align:center}
+.flag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:var(--sick);color:var(--sicki);margin-right:4px}
 .reqbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}.reqbtns .b{min-height:52px;font-size:16px}
 .add{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;opacity:.6;font-size:16px;line-height:1}
 .days-list{display:none}
@@ -122,7 +125,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 <div id="app" hidden>
 <header><div class="top"><h1>Household Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
 <p class="sub" id="sub"></p>
-<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="logins" hidden id="navLogins">Logins</button></nav></header>
+<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
 <main>
 <div class="status" id="status"></div>
 <section id="v-rota">
@@ -163,6 +166,35 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h2 style="font-size:19px;margin:28px 0 10px">Preset shifts</h2>
  <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Times</th><th>Location</th><th>When</th><th class="e"></th></tr></thead><tbody id="preBody"></tbody></table></div>
  <form class="mini e" id="fPre"><label>Name<input id="preLabel" required autocomplete="off"></label><label>Start<input type="time" id="preStart" required></label><label>End<input type="time" id="preEnd" required></label><label>Location<input id="preLoc" list="sites" autocomplete="off"></label><label>When<select id="preMode"><option value="any">Any time</option><option value="residence">In residence</option><option value="away">Client away</option></select></label><button class="b p">Add preset</button></form>
+</section>
+<section id="v-help" hidden>
+ <div class="help">
+ <h2>How to use the Household Rota</h2>
+ <h3>Getting started</h3>
+ <ol><li>Open <b>household-rota.github.io</b> in Safari on your iPhone.</li><li>Sign in with the email and password you were given.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>. You will now have the Rota icon on your phone.</li><li>Tap <b>Password</b> at the top to choose your own password.</li></ol>
+ <h3>Your rota</h3>
+ <ul><li>Tap <b>Rota</b> to see who is working each day. Use ‹ and › to change week.</li><li><b>Updated</b> on a day means a manager has changed it. Please check it.</li></ul>
+ <h3>What the colours mean</h3>
+ <div class="key">
+  <div><span class="chip c-shift"><b>09:00-17:00</b>1GS</span> Shift, with times and place</div>
+  <div><span class="chip c-shift prop" style="--pc:#E58E6B"><span class="pn"><i></i>35 MHS</span><b>10:00-14:00</b></span> Coloured stripe: another property</div>
+  <div><span class="chip c-off"><b>🛏️ Day off</b></span> Day off</div>
+  <div><span class="chip c-holiday"><b>🌴 Holiday</b></span> Holiday</div>
+  <div><span class="chip c-sick"><b>🤒 Sick</b></span> Sick</div>
+  <div><span class="chip c-toil"><b>🔄 TOIL for 29.11</b>Day off in lieu</span> Day off for extra time worked</div>
+  <div><span class="resb">⌂ In residence</span> The family is at home that day</div>
+ </div>
+ <h3>Holidays</h3>
+ <ul><li>Only <b>one person</b> can be on holiday at a time.</li><li>Give at least <b>4 weeks' notice</b>.</li><li>Please talk to your colleagues first, so you are all covering each other.</li><li><b>No holidays while the family is in London.</b></li><li>Tap <b>Requests</b>, then <b>Request holiday</b>. Wait for approval <b>before you book</b> anything.</li></ul>
+ <h3>TOIL (time off in lieu)</h3>
+ <ul><li>Tap <b>Requests</b>, then <b>Request TOIL</b>. Choose the day you worked extra and the day you would like off.</li></ul>
+ <h3>If you are sick</h3>
+ <ul><li>Tap <b>Requests</b>, then <b>Report sick</b>.</li><li>Also message <b>both Angelika and Florence before your shift starts</b>.</li></ul>
+ <h3>Your requests</h3>
+ <ul><li><b>Pending</b> means waiting for a manager. <b>Approved</b> or <b>Declined</b> shows the answer.</li><li>You can cancel a request while it is still pending.</li></ul>
+ <h3>Need help?</h3>
+ <p>Forgotten your password, or something looks wrong? Contact <b>Angelika</b> or <b>Florence</b>.</p>
+ </div>
 </section>
 <section id="v-logins" hidden>
  <div class="bar"><h2>Logins</h2></div>
@@ -395,10 +427,17 @@ function renderLogins(){
  const sopt=p=>{const cur=allStaff.find(s=>s.user_id===p.id);return `<option value="">Not linked</option>`+teams.map(t=>`<optgroup label="${esc(t.name)}">`+allStaff.filter(s=>s.team_id===t.id&&s.active!==false).map(s=>`<option value="${esc(s.id)}"${cur&&cur.id===s.id?' selected':''}>${esc(s.name)}</option>`).join('')+'</optgroup>').join('')};
  $('#loginBody').innerHTML=profiles.map(p=>`<tr data-pid="${esc(p.id)}"><td>${esc(p.full_name||'')}</td><td><select data-f="team_id"${p.id===profile.id?' disabled':''}>${topt(p.team_id)}</select></td><td><select data-f="access"${p.id===profile.id?' disabled':''}>${aopt(p.access)}</select></td><td><select data-f="staff">${sopt(p)}</select></td></tr>`).join('')||'<tr><td colspan="4">No logins yet.</td></tr>';
 }
+function holidayFlags(e){const f=[];const today=new Date();today.setHours(0,0,0,0);
+ if((parse(e.date_from)-today)/864e5<28)f.push('Less than 4 weeks notice');
+ const r=residence.find(x=>x.date_from<=e.date_to&&x.date_to>=e.date_from);if(r)f.push('The family is in London then');
+ const o=entries.filter(x=>x.id!==e.id&&x.staff_id!==e.staff_id&&x.kind==='holiday'&&x.status!=='declined'&&x.date_from<=e.date_to&&x.date_to>=e.date_from);
+ if(o.length)f.push('Overlaps with '+[...new Set(o.map(x=>sById(x.staff_id)?.name||'a colleague'))].join(' and ')+"'s holiday");
+ return f}
 function reqRow(e,mode){const s=sById(e.staff_id);const t=TYPES[e.kind]||'';
+ const flags=(mode==='pend'&&e.kind==='holiday')?holidayFlags(e):[];
  const acts=mode==='pend'?`<div class="acts2"><button class="b" data-dec="${esc(e.id)}">Decline</button><button class="b p" data-app="${esc(e.id)}">${e.kind==='sick'?'Confirm':'Approve'}</button></div>`
   :mode==='mine'&&e.status==='pending'?`<div class="acts2"><button class="b" data-cancel="${esc(e.id)}">Cancel</button></div>`:'';
- return `<div class="req">${mode!=='mine'?`<span class="who">${esc(s?.name||'')}</span>`:''}<span class="pill ${esc(e.status)}">${esc(STATUS[e.status]||'')}</span><span class="meta">${esc(label(e))},${esc(rangeTxt(e))}${e.note?' · '+esc(e.note):''}</span>${acts}</div>`}
+ return `<div class="req">${mode!=='mine'?`<span class="who">${esc(s?.name||'')}</span>`:''}<span class="pill ${esc(e.status)}">${esc(STATUS[e.status]||'')}</span><span class="meta">${esc(label(e))}, ${esc(rangeTxt(e))}${e.note?' · '+esc(e.note):''}${flags.length?'<br>'+flags.map(x=>`<span class="flag">${esc(x)}</span>`).join(''):''}</span>${acts}</div>`}
 function renderRequests(){
  const me=myStaff(),mgr=canEdit();const y=new Date().getFullYear();
  $('#mine').hidden=!me;$('#manage').hidden=!mgr;$('#noLink').hidden=!!me||mgr;
@@ -418,9 +457,9 @@ function render(){
  document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());
  $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  const np=canEdit()?entries.filter(e=>e.status==='pending').length:0;$('#badge').hidden=!np;$('#badge').textContent=np;
- if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else renderLogins();
+ if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();
 }
-function setView(v){if(v==='logins'&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','logins'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
+function setView(v){if(v==='logins'&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','logins','help'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('#prev').onclick=()=>{week=addDays(week,-7);render()};$('#next').onclick=()=>{week=addDays(week,7);render()};$('#today').onclick=()=>{week=monday(new Date());render()};
 $('#year').onchange=render;
@@ -571,17 +610,20 @@ document.querySelector('.reqbtns').addEventListener('click',ev=>{const b=ev.targ
  reqKind=b.dataset.req;const ts=todayS();$('#rTitle').textContent=REQ[reqKind];
  $('#rFrom').value=ts;$('#rTo').value=ts;$('#rHalf').checked=false;$('#rNote').value='';
  $('#rForL').hidden=reqKind!=='toil';$('#rToL').hidden=reqKind==='toil';$('#rFromT').textContent=reqKind==='toil'?'Day off':'From';$('#rFor').value='';$('#rFor').required=reqKind==='toil';
- $('#rHint').textContent=reqKind==='sick'?'Your manager will see this straight away.':'Your manager will approve or decline this. You can follow it here.';
+ delete $('#fR').dataset.warned;
+ $('#rHint').textContent=reqKind==='sick'?'Please also message Angelika and Florence before your shift starts.':reqKind==='holiday'?'At least 4 weeks notice, one person off at a time, no holidays while the family is in London. Wait for approval before booking.':'Your manager will approve or decline this. You can follow it here.';
  $('#rSend').textContent=reqKind==='sick'?'Report':'Send request';$('#dlgR').showModal()});
 $('#fR').addEventListener('submit',async ev=>{ev.preventDefault();const me=myStaff();if(!me||saving)return;
  const from=$('#rFrom').value;let to=reqKind==='toil'?from:($('#rTo').value||from);if(to<from)to=from;
  if(reqKind==='holiday'||reqKind==='toil'){const b=balances(me,new Date().getFullYear());const n=workDaysAll({date_from:from,date_to:to,half_day:$('#rHalf').checked},me);
   if(reqKind==='toil'&&n>b.toil){$('#rHint').textContent=`You have ${hfmt(b.toil)} TOIL days available. You can still send it, your manager will decide.`;if(!$('#fR').dataset.warned){$('#fR').dataset.warned='1';return}}}
+ if(reqKind==='holiday'){const fl=holidayFlags({staff_id:me.id,date_from:from,date_to:to});
+  if(fl.length&&$('#fR').dataset.warned!=='h'){$('#rHint').innerHTML='<b>Please check:</b> '+fl.map(esc).join('. ')+'. You can still send it, your manager will decide.';$('#rSend').textContent='Send anyway';$('#fR').dataset.warned='h';return}}
  delete $('#fR').dataset.warned;
  const row={team_id:me.team_id,staff_id:me.id,kind:reqKind,date_from:from,date_to:to,half_day:$('#rHalf').checked&&from===to,note:$('#rNote').value.trim()||null,status:'pending',requested_by:profile.id,toil_for:reqKind==='toil'?$('#rFor').value||null:null};
  saving=true;setTimeout(()=>saving=false,3000);$('#dlgR').close();const r=await sb.from('entries').insert(row);
  if(r.error)return fail(r.error,'Could not send. Please try again or tell your manager.');
- toast(reqKind==='sick'?'Reported, get well soon':'Request sent');await load()});
+ toast(reqKind==='sick'?'Reported. Please also message Angelika and Florence before your shift.':'Request sent. Wait for approval before booking.');await load()});
 $('#v-requests').addEventListener('click',async ev=>{
  const a=ev.target.closest('[data-app],[data-dec]');
  if(a){const id=a.dataset.app||a.dataset.dec;const st=a.dataset.app?'approved':'declined';
