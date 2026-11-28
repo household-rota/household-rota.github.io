@@ -148,8 +148,9 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </section>
 <section id="v-leave" hidden>
  <div class="bar"><h2>Holidays and leave</h2><select id="year" style="width:auto" aria-label="Year"></select><button class="b p e" id="addleave">Book leave</button></div>
- <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Allowance</th><th>Taken</th><th>Booked</th><th>Pending</th><th>Left</th><th>TOIL</th><th>Sick</th></tr></thead><tbody id="leaveBody"></tbody></table></div>
- <p class="note">Working days, skipping each person's regular rest days. Holiday year runs January to December. TOIL is the balance of days earned minus days taken.</p>
+ <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Allowance</th><th>Taken</th><th>Booked</th><th>Pending</th><th>Left</th><th>TOIL</th><th>Sick</th><th class="e">Extra days</th></tr></thead><tbody id="leaveBody"></tbody></table></div>
+ <p class="note">Working days, skipping each person's regular rest days. Holiday year runs January to December. TOIL is the balance of days earned minus days taken.<span class="e"> Extra days (managers only) counts every day worked beyond 5 in a Monday to Sunday week, for example a sixth day while the client is in residence.</span></p>
+ <div class="e" id="extraWrap"></div>
  <h2 style="font-size:19px;margin:24px 0 10px">Upcoming leave</h2><div id="upcoming"></div>
 </section>
 <section id="v-team" hidden>
@@ -351,10 +352,19 @@ function renderLeave(){
  if(!ysel.options.length){for(let y=cy-1;y<=cy+1;y++)ysel.add(new Option(y,y,y===cy,y===cy))}
  const y=Number(ysel.value),ts=todayS();
  $('#leaveBody').innerHTML=roster().map(s=>{const b=balances(s,y);
-  return `<tr><td>${esc(s.name)}</td><td class="n">${hfmt(b.al)}</td><td class="n">${hfmt(b.taken)}</td><td class="n">${hfmt(b.booked)}</td><td class="n">${hfmt(b.pending)}</td><td class="n${b.rem<0?' neg':''}">${hfmt(b.rem)}</td><td class="n${b.toil<0?' neg':''}">${hfmt(b.toil)}</td><td class="n">${hfmt(b.sick)}</td></tr>`}).join('')||'<tr><td colspan="8">No one on this team yet.</td></tr>';
+  return `<tr><td>${esc(s.name)}</td><td class="n">${hfmt(b.al)}</td><td class="n">${hfmt(b.taken)}</td><td class="n">${hfmt(b.booked)}</td><td class="n">${hfmt(b.pending)}</td><td class="n${b.rem<0?' neg':''}">${hfmt(b.rem)}</td><td class="n${b.toil<0?' neg':''}">${hfmt(b.toil)}</td><td class="n">${hfmt(b.sick)}</td>${canEdit()?`<td class="n e">${extraDays(s,y).total}</td>`:''}</tr>`}).join('')||'<tr><td colspan="9">No one on this team yet.</td></tr>';
+ renderExtra(y);
  const up=entries.filter(e=>RANGE.includes(e.kind)&&e.status!=='declined'&&e.date_to>=ts).sort((a,b)=>a.date_from.localeCompare(b.date_from)).slice(0,50);
  $('#upcoming').innerHTML=up.length?`<div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Type</th><th>Dates</th><th>Status</th></tr></thead><tbody>${up.map(e=>`<tr data-e="${esc(e.id)}" style="cursor:pointer"><td>${esc(sById(e.staff_id)?.name||'')}</td><td>${esc(label(e))}</td><td>${esc(rangeTxt(e))}</td><td><span class="pill ${esc(e.status)}">${esc(STATUS[e.status]||'')}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No leave booked.</div>';
 }
+function extraDays(s,y){const wk={};
+ for(const e of entries){if(e.staff_id!==s.id||e.status==='declined'||!(e.kind==='shift'||e.kind==='training'))continue;
+  for(let d=parse(e.date_from);d<=parse(e.date_to);d=addDays(d,1)){if(d.getFullYear()!==y&&monday(d).getFullYear()!==y)continue;const k=iso(monday(d));(wk[k]=wk[k]||new Set()).add(iso(d))}}
+ const weeks=Object.keys(wk).sort().map(k=>({wk:k,days:wk[k].size,extra:Math.max(0,wk[k].size-5)})).filter(w=>w.extra>0);
+ return{total:weeks.reduce((a,w)=>a+w.extra,0),weeks}}
+function renderExtra(y){if(!canEdit()){$('#extraWrap').innerHTML='';return}
+ const rows=roster().map(s=>({s,x:extraDays(s,y)})).filter(r=>r.x.total>0);
+ $('#extraWrap').innerHTML=rows.length?`<h2 style="font-size:19px;margin:24px 0 10px">Extra days worked</h2><div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Week of</th><th>Days worked</th><th>Extra</th></tr></thead><tbody>${rows.map(r=>r.x.weeks.map(w=>`<tr><td>${esc(r.s.name)}</td><td>${esc(fmtL(parse(w.wk)))}${residence.some(x=>x.date_from<=iso(addDays(parse(w.wk),6))&&x.date_to>=w.wk)?' <span class="resb" style="display:inline-block;margin:0">'+HOUSE+'In residence</span>':''}</td><td class="n">${w.days}</td><td class="n">+${w.extra}</td></tr>`).join('')).join('')}</tbody></table></div>`:''}
 function balances(s,y){const ts=todayS(),yest=iso(addDays(new Date(),-1));let taken=0,booked=0,pending=0,sick=0,earned=0,used=0;
  for(const e of entries){if(e.staff_id!==s.id||e.status==='declined')continue;
   if(e.kind==='holiday'){
@@ -492,8 +502,9 @@ $('#grid').addEventListener('click',ev=>{
 $('#upcoming').addEventListener('click',ev=>{const r=ev.target.closest('tr[data-e]');if(r)openEntry(entries.find(x=>x.id===r.dataset.e))});
 $('#addleave').onclick=()=>{openEntry(null,null,todayS());$('#eType').value='holiday';syncType()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+let saving=false;
 $('#fE').addEventListener('submit',async ev=>{
- ev.preventDefault();if(!canEdit())return;
+ ev.preventDefault();if(!canEdit()||saving)return;saving=true;setTimeout(()=>saving=false,3000);
  const t=$('#eType').value,timed=t==='shift'||t==='training',range=RANGE.includes(t);
  const from=$('#eFrom').value;let to=range?($('#eTo').value||from):from;if(to<from)to=from;
  const half=$('#eHalf').checked&&(t==='holiday'||t==='toil'||t==='sick')&&from===to;
@@ -553,13 +564,13 @@ document.querySelector('.reqbtns').addEventListener('click',ev=>{const b=ev.targ
  $('#rForL').hidden=reqKind!=='toil';$('#rFor').value='';$('#rFor').required=reqKind==='toil';
  $('#rHint').textContent=reqKind==='sick'?'Your manager will see this straight away.':'Your manager will approve or decline this. You can follow it here.';
  $('#rSend').textContent=reqKind==='sick'?'Report':'Send request';$('#dlgR').showModal()});
-$('#fR').addEventListener('submit',async ev=>{ev.preventDefault();const me=myStaff();if(!me)return;
+$('#fR').addEventListener('submit',async ev=>{ev.preventDefault();const me=myStaff();if(!me||saving)return;
  const from=$('#rFrom').value;let to=$('#rTo').value||from;if(to<from)to=from;
  if(reqKind==='holiday'||reqKind==='toil'){const b=balances(me,new Date().getFullYear());const n=workDaysAll({date_from:from,date_to:to,half_day:$('#rHalf').checked},me);
   if(reqKind==='toil'&&n>b.toil){$('#rHint').textContent=`You have ${hfmt(b.toil)} TOIL days available. You can still send it, your manager will decide.`;if(!$('#fR').dataset.warned){$('#fR').dataset.warned='1';return}}}
  delete $('#fR').dataset.warned;
  const row={team_id:me.team_id,staff_id:me.id,kind:reqKind,date_from:from,date_to:to,half_day:$('#rHalf').checked&&from===to,note:$('#rNote').value.trim()||null,status:'pending',requested_by:profile.id,toil_for:reqKind==='toil'?$('#rFor').value||null:null};
- $('#dlgR').close();const r=await sb.from('entries').insert(row);
+ saving=true;setTimeout(()=>saving=false,3000);$('#dlgR').close();const r=await sb.from('entries').insert(row);
  if(r.error)return fail(r.error,'Could not send. Please try again or tell your manager.');
  toast(reqKind==='sick'?'Reported, get well soon':'Request sent');await load()});
 $('#v-requests').addEventListener('click',async ev=>{
