@@ -174,8 +174,8 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 <dialog id="dlgE"><form id="fE"><h3 id="eTitle">Add entry</h3><div class="f">
  <label>Person<select id="eStaff" required></select></label>
  <label>Type<select id="eType"><option value="shift">Shift</option><option value="off">Day off</option><option value="holiday">Holiday</option><option value="sick">Sick</option><option value="toil">TOIL taken</option><option value="toil_earned">TOIL earned</option><option value="training">Training</option></select></label>
- <div class="two"><label>From<input type="date" id="eFrom" required></label><label id="eToL">To<input type="date" id="eTo"></label></div>
- <label id="eForL">TOIL is for (day worked)<input type="date" id="eFor"></label>
+ <div class="two"><label><span id="eFromT">Date</span><input type="date" id="eFrom" required></label><label id="eToL"><span id="eToT">To</span><input type="date" id="eTo"></label></div>
+ <label id="eForL">Day worked (that this TOIL is for)<input type="date" id="eFor"></label>
  <p id="eWarn" class="status" style="margin:0" hidden></p>
  <label id="eDaysL">TOIL days earned<input type="number" id="eDays" min="0.5" step="0.5" value="1" inputmode="decimal"></label>
  <label id="eHalfL" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="eHalf" style="width:auto;min-height:0">Half day</label>
@@ -439,6 +439,8 @@ function syncType(){const t=$('#eType').value;const timed=t==='shift'||t==='trai
   $('#eSwap').innerHTML=others.length?others.map(x=>`<option value="${esc(x.id)}">${esc((sById(x.staff_id)?.name||'')+' ('+label(x)+')')}</option>`).join(''):'<option value="">No one else on shift</option>';$('#eSwapBtn').disabled=!others.length}
  $('#eSwapL').hidden=!se;
  $('#eForL').hidden=t!=='toil';
+ const LBL={shift:['Date'],training:['Date'],off:['First day off','Last day off'],holiday:['First day of holiday','Last day'],sick:['First day sick','Last day'],toil:['Day off (TOIL taken)','Last day off'],toil_earned:['Day worked']};
+ const lb=LBL[t]||['Date','To'];$('#eFromT').textContent=lb[0];$('#eToT').textContent=lb[1]||'To';
  const fd=$('#eFrom').value;let warn='';
  if((t==='off'||t==='holiday'||t==='toil')&&fd){const td=$('#eTo').value||fd;for(let d=parse(fd);d<=parse(td);d=addDays(d,1)){if(inRes(iso(d))&&BUSY[d.getDay()]){warn='Heads up: this includes a '+BUSY[d.getDay()]+' while the client is in residence.';break}}}
  if(timed){const loc=$('#eSite').value.trim(),wd=WINDOWS[loc];if(wd&&(mins($('#eStart').value)<mins(wd[0])||mins($('#eEnd').value)>mins(wd[1])||mins($('#eEnd').value)<mins($('#eStart').value)))
