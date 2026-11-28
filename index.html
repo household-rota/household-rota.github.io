@@ -242,10 +242,10 @@ const restDay=(s,d)=>(s.rest_days||[]).includes(d.getDay());
 const mins=t=>{const p=String(t||'').split(':').map(Number);return p[0]*60+(p[1]||0)};
 function hours(e){if(!(e.kind==='shift'||e.kind==='training')||!e.start_time||!e.end_time)return 0;let m=mins(e.end_time)-mins(e.start_time);if(m<0)m+=1440;return Math.max(0,m-(Number(e.break_mins)||0))/60}
 const hfmt=h=>(Math.round(h*10)/10).toString().replace(/\.0$/,'');
-const EMO={off:'🛏️ ',holiday:'🌴 ',sick:'🤒 '};
+const EMO={off:'🛏️ ',holiday:'🌴 ',sick:'🤒 ',toil:'🔄 '};
 function label(e){const t=TYPES[e.kind]?e.kind:'shift';
  if((t==='shift'||t==='training')&&e.start_time&&e.end_time)return hm(e.start_time)+'-'+hm(e.end_time);
- if(t==='toil_earned')return 'TOIL +'+hfmt(Number(e.days)||0);
+ if(t==='toil_earned')return '➕ TOIL +'+hfmt(Number(e.days)||0);
  return (EMO[t]||'')+TYPES[t]+(e.half_day?' (half)':'')+(t==='toil'&&e.toil_for?' for '+fmt(parse(e.toil_for)):'')}
 const WINDOWS={'Frognal':['09:00','14:00'],'Cleveland':['10:00','14:00']};
 const BUSY={1:'Monday (linen change)',4:'Thursday (linen change)',5:'Friday (busy day at 1GS)'};
