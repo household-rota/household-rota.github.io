@@ -227,7 +227,7 @@ const fmt=d=>d.getDate()+' '+MN[d.getMonth()];
 const fmtL=d=>DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];
 const hm=t=>t?String(t).slice(0,5):'';
 const cfg=window.ROTA_CONFIG||{};
-let sb=null,profile=null,teams=[],team=null,staff=[],allStaff=[],entries=[],residence=[],presets=[],profiles=[],reqKind='holiday',week=monday(new Date()),view='rota',editing=null,editingS=null;
+let editRes=null,sb=null,profile=null,teams=[],team=null,staff=[],allStaff=[],entries=[],residence=[],presets=[],profiles=[],reqKind='holiday',week=monday(new Date()),view='rota',editing=null,editingS=null;
 const todayS=()=>iso(new Date());
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
 const status=m=>{$('#status').textContent=m||''};
@@ -366,7 +366,8 @@ function balances(s,y){const ts=todayS(),yest=iso(addDays(new Date(),-1));let ta
  const al=Number(s.allowance)||0;return{al,taken,booked,pending,rem:al-taken-booked,sick,toil:earned-used}}
 function workDaysAll(e,s){let n=0;let d=parse(e.date_from);const end=parse(e.date_to);while(d<=end){if(!restDay(s,d))n++;d=addDays(d,1)}return n*(e.half_day&&e.date_from===e.date_to?0.5:1)}
 function renderTeam(){const ce=canEdit();
- $('#resBody').innerHTML=residence.map(r=>`<tr><td>${esc(fmtL(parse(r.date_from)))}</td><td>${esc(fmtL(parse(r.date_to)))}</td><td>${esc(r.note||'')}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-delres="${esc(r.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">No residence periods yet.</td></tr>';
+ $('#resBody').innerHTML=residence.map(r=>editRes===r.id?`<tr data-rid="${esc(r.id)}"><td><input type="date" class="rf" value="${esc(r.date_from)}"></td><td><input type="date" class="rt" value="${esc(r.date_to)}"></td><td><input class="rn" value="${esc(r.note||'')}" autocomplete="off"></td><td class="e" style="text-align:center;white-space:nowrap"><button class="b p" data-saveres="${esc(r.id)}">Save</button> <button class="b" data-cancelres="1">Cancel</button></td></tr>`
+  :`<tr><td>${esc(fmtL(parse(r.date_from)))}</td><td>${esc(fmtL(parse(r.date_to)))}</td><td>${esc(r.note||'')}</td><td class="e" style="text-align:center;white-space:nowrap">${ce?`<button class="b" data-editres="${esc(r.id)}">Edit</button> <button class="b" data-delres="${esc(r.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">No residence periods yet.</td></tr>';
  const MODE={any:'Any time',residence:'In residence',away:'Client away'};
  $('#preBody').innerHTML=presets.map(p=>`<tr><td>${esc(p.label)}</td><td style="white-space:nowrap">${esc(hm(p.start_time)+'-'+hm(p.end_time))}</td><td>${esc(p.location||'')}</td><td>${esc(MODE[p.mode]||'')}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-delpre="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No presets yet.</td></tr>';
  $('#teamBody').innerHTML=roster().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job_title||'')}</td><td>${esc((s.rest_days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>DN[i]).join(', ')||'None set')}</td><td class="n">${hfmt(Number(s.allowance)||0)}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-sid="${esc(s.id)}">Edit</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No one yet.</td></tr>';
@@ -456,7 +457,13 @@ $('#fRes').addEventListener('submit',async ev=>{ev.preventDefault();if(!canEdit(
 $('#fPre').addEventListener('submit',async ev=>{ev.preventDefault();if(!canEdit())return;
  const r=await sb.from('shift_presets').insert({team_id:team,label:$('#preLabel').value.trim(),start_time:$('#preStart').value,end_time:$('#preEnd').value,location:$('#preLoc').value.trim()||null,mode:$('#preMode').value,sort_order:presets.length+1});
  if(r.error)return fail(r.error);$('#preLabel').value='';toast('Preset added');await load()});
-$('#v-team').addEventListener('click',async ev=>{const b=ev.target.closest('[data-delres],[data-delpre]');if(!b)return;
+$('#v-team').addEventListener('click',async ev=>{
+ const ed=ev.target.closest('[data-editres]');if(ed){editRes=ed.dataset.editres;renderTeam();const i=document.querySelector('#resBody .rn');if(i)i.focus();return}
+ if(ev.target.closest('[data-cancelres]')){editRes=null;renderTeam();return}
+ const sv=ev.target.closest('[data-saveres]');if(sv){const tr=sv.closest('tr');const f=tr.querySelector('.rf').value;let t=tr.querySelector('.rt').value||f;if(!f)return;if(t<f)t=f;
+  const r=await sb.from('residence').update({date_from:f,date_to:t,note:tr.querySelector('.rn').value.trim()||null}).eq('id',sv.dataset.saveres);
+  if(r.error)return fail(r.error);editRes=null;toast('Saved');await load();return}
+ const b=ev.target.closest('[data-delres],[data-delpre]');if(!b)return;
  if(b.textContent==='Delete'){b.textContent='Tap again';return}
  const r=b.dataset.delres?await sb.from('residence').delete().eq('id',b.dataset.delres):await sb.from('shift_presets').delete().eq('id',b.dataset.delpre);
  if(r.error)return fail(r.error);toast('Deleted');await load()});
