@@ -535,7 +535,7 @@ $('#loginBody').addEventListener('change',async ev=>{const sel=ev.target.closest
  const r=await sb.from('profiles').update({[sel.dataset.f]:sel.value||null}).eq('id',id);
  if(r.error)return fail(r.error);toast('Updated');const p=profiles.find(x=>x.id===id);if(p)p[sel.dataset.f]=sel.value||null});
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 boot();
 }
 </script>
