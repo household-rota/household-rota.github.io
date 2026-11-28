@@ -43,13 +43,19 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .rota .role{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .rota td.day{height:72px;cursor:pointer;position:relative}
 .rota td.today{background:light-dark(#fafbfd,#13203a)}
-.rota td.hrs{width:60px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.rota td.hrs{width:118px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .chip{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:4px 7px;margin:0 0 4px;font:inherit;font-size:13px;line-height:1.3;cursor:pointer;background:var(--navyt);color:var(--navyi)}
 .chip b{display:block;font-size:14px;white-space:nowrap}
 .c-holiday{background:light-dark(#e3f1e4,#1f3a26);color:light-dark(#2f6b3a,#c2e4c8)}.c-sick{background:var(--roset);color:var(--rosei)}
 .c-off,.c-rest{background:light-dark(#fbf0c9,#3d3418);color:light-dark(#7a5a00,#f1dc9a)}.c-rest{cursor:default}
 .c-toil,.c-toil_earned{background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
 .chip[draggable=true]{cursor:grab}
+.rota th.hrs{width:118px;text-align:center}
+.wsum{font-size:13px;line-height:1.35;text-align:left;color:var(--ink)}.wsum b{display:block;font-size:14px}.wsum .bd{color:var(--mute);font-size:12px}
+.wsum .x{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:var(--sick);color:var(--sicki)}
+td.hrs.red{background:light-dark(#fbe9e7,#3e2320)}td.hrs.red .x{background:#c0392b;color:#fff}
+.rota tfoot td{font-size:13px;text-align:center;background:var(--panel);color:var(--mute);padding:6px 4px}.rota tfoot th{background:var(--panel);font-size:13px;text-align:left}
+.rota tfoot td b{color:var(--ink)}.rota tfoot td.warn{background:var(--sick);color:var(--sicki)}.rota tfoot td.warn b{color:var(--sicki)}
 .ttag{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:700;background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
 .chip.prop{border-left:6px solid var(--pc);padding-left:6px}.chip .pn{display:block;font-weight:700;font-size:12px;letter-spacing:.01em;color:var(--ink)}
 .chip .pn i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc);margin-right:4px;vertical-align:0}
@@ -294,6 +300,20 @@ function chip(e,tags){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
 const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence</span>`:'';
+function weekSum(s,days,tot){let worked=0;const c={off:0,toil:0,holiday:0,sick:0};
+ for(const d of days){const es=forDay(s.id,iso(d));
+  if(es.some(e=>e.kind==='shift'||e.kind==='training'))worked++;
+  else{const k=es.find(e=>c[e.kind]!==undefined);if(k)c[k.kind]++;else if(!es.length&&restDay(s,d))c.off++}}
+ const offN=c.off+c.toil+c.holiday+c.sick;
+ const bd=[c.off?'🛏️ '+c.off:'',c.toil?'🔄 '+c.toil:'',c.holiday?'🌴 '+c.holiday:'',c.sick?'🤒 '+c.sick:''].filter(Boolean).join(' · ');
+ const extra=Math.max(0,worked-5);
+ return `<td class="hrs${worked>=7?' red':''}"><div class="wsum"><b>${worked} day${worked===1?'':'s'}${tot?' · '+hfmt(tot)+'h':''}</b>${offN} off${bd?`<div class="bd">${bd}</div>`:''}${worked>=7?'<span class="x">No day off</span>':extra?`<span class="x">+${extra} extra</span>`:''}</div></td>`}
+function coverRow(days,list){
+ return '<tfoot><tr><th class="who">On / off</th>'+days.map(d=>{const ds=iso(d);let on=0;
+  for(const s of list){if(forDay(s.id,ds).some(e=>e.kind==='shift'||e.kind==='training'))on++}
+  const off=list.length-on,res=inRes(ds),busy=[1,4,5].includes(d.getDay());
+  const warn=res&&(off>1||(busy&&off>0));
+  return `<td class="${warn?'warn':''}"><b>${on}</b> on · ${off} off${warn?'<br>Short cover':''}</td>`}).join('')+'<td></td></tr></tfoot>'}
 const leaveDays=(e,s,y,from,to)=>workDays(s,from||e.date_from,to||e.date_to,y)*(e.half_day&&e.date_from===e.date_to?0.5:1);
 const rangeTxt=e=>e.date_from===e.date_to?fmtL(parse(e.date_from)):fmtL(parse(e.date_from))+' to '+fmtL(parse(e.date_to));
 const fail=(err,what)=>{console.error(err);toast(what||'Something went wrong, please try again.');return null};
@@ -369,13 +389,13 @@ function renderRota(){
   const host=rest.find(e=>e.kind==='shift'||e.kind==='training');
   if(host&&earned.length)return rest.map(e=>chip(e,e===host?earned:null)).join('');
   return es.map(e=>chip(e)).join('')};
- let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs" style="text-align:right">Hours</th>':''}</tr></thead><tbody>`;
+ let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs">Week</th>':''}</tr></thead><tbody>`;
  for(const s of list){let tot=0;
   h+=`<tr><th class="who">${esc(s.name)}</th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
    h+=`<td class="day${ds===ts?' today':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
-  h+=(ce?`<td class="hrs">${tot?hfmt(tot):''}</td>`:'')+'</tr>'}
- h+='</tbody></table></div><div class="days-list">';
+  h+=(ce?weekSum(s,days,tot):'')+'</tr>'}
+ h+='</tbody>'+(ce?coverRow(days,list):'')+'</table></div><div class="days-list">';
  for(const d of days){const ds=iso(d);
   h+=`<div class="dcard${ds===ts?' today':''}"><h3>${fmtL(d)}${resBadge(ds)}</h3>`;
   for(const s of list){const inner=cellInner(s,d);h+=`<div class="drow" data-s="${esc(s.id)}" data-d="${ds}"><span class="nm">${esc(s.name)}</span><div>${inner||'<span class="empty-c">Not scheduled</span>'}</div></div>`}
