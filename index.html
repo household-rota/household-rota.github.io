@@ -49,7 +49,10 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .c-holiday{background:light-dark(#e3f1e4,#1f3a26);color:light-dark(#2f6b3a,#c2e4c8)}.c-sick{background:var(--roset);color:var(--rosei)}
 .c-off,.c-rest{background:light-dark(#fbf0c9,#3d3418);color:light-dark(#7a5a00,#f1dc9a)}.c-rest{cursor:default}
 .c-toil,.c-toil_earned{background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
-.chip[draggable=true]{cursor:grab}.rota td.drop{outline:2px dashed var(--navy);outline-offset:-3px;background:var(--navyt)}
+.chip[draggable=true]{cursor:grab}
+.chip.prop{border-left:6px solid var(--pc);padding-left:6px}.chip .pn{display:block;font-weight:700;font-size:12px;letter-spacing:.01em;color:var(--ink)}
+.chip .pn i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc);margin-right:4px;vertical-align:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}.legend span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.rota td.drop{outline:2px dashed var(--navy);outline-offset:-3px;background:var(--navyt)}
 .chip.pending{background:transparent;outline:1.5px dashed currentColor;outline-offset:-1.5px}
 .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--rose);color:var(--navy);font-size:13px;font-weight:700;line-height:20px;text-align:center}
 .reqs{display:grid;gap:10px}
@@ -245,10 +248,13 @@ function label(e){const t=TYPES[e.kind]?e.kind:'shift';
  if(t==='toil_earned')return 'TOIL +'+hfmt(Number(e.days)||0);
  return (EMO[t]||'')+TYPES[t]+(e.half_day?' (half)':'')+(t==='toil'&&e.toil_for?' for '+fmt(parse(e.toil_for)):'')}
 const BUSY={1:'Monday (linen change)',4:'Thursday (linen change)',5:'Friday (busy day at 1GS)'};
+const PROPS={'Cleveland':'#E3B92F','35 MHS':'#E58E6B','Frognal':'#6FAE6A','5PP':'#8E7CC3'};
+const propColor=l=>l&&l!=='1GS'?(PROPS[l]||'#8a93a3'):null;
 function chip(e){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==='pending';
- const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',e.location,e.note].filter(Boolean).join(' · ');
+ const pc=(t==='shift'||t==='training')?propColor(e.location):null;
+ const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',pc?'':e.location,e.note].filter(Boolean).join(' · ');
  const dr=canEdit()&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
- return `<button class="chip c-${t}${pend?' pending':''}" data-e="${esc(e.id)}"${dr}><b>${esc(label(e))}</b>${sub?esc(sub):''}</button>`}
+ return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}</button>`}
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
 const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence</span>`:'';
@@ -334,7 +340,9 @@ function renderRota(){
   h+=`<div class="dcard${ds===ts?' today':''}"><h3>${fmtL(d)}${resBadge(ds)}</h3>`;
   for(const s of list){const inner=cellInner(s,d);h+=`<div class="drow" data-s="${esc(s.id)}" data-d="${ds}"><span class="nm">${esc(s.name)}</span><div>${inner||'<span class="empty-c">Not scheduled</span>'}</div></div>`}
   h+='</div>'}
- $('#grid').innerHTML=h+'</div>';
+ const used=[...new Set(entries.filter(e=>propColor(e.location)).map(e=>e.location))];
+ const leg=['1GS',...Object.keys(PROPS).filter(k=>used.includes(k)),...used.filter(k=>!PROPS[k])];
+ $('#grid').innerHTML=h+'</div>'+(used.length?`<div class="legend">${leg.map(l=>`<span><i style="background:${l==='1GS'?'var(--navyt)':propColor(l)}"></i>${esc(l)}</span>`).join('')}</div>`:'');
 }
 function workDays(s,from,to,y){let n=0;let d=parse(from);const end=parse(to||from);while(d<=end){if(d.getFullYear()===y&&!restDay(s,d))n++;d=addDays(d,1)}return n}
 function renderLeave(){
