@@ -123,7 +123,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 <section id="v-rota">
  <div class="bar"><h2 id="wk">This week</h2>
   <button class="b" id="prev" aria-label="Previous week">‹</button><button class="b" id="today">Today</button><button class="b" id="next" aria-label="Next week">›</button>
-  <button class="b" id="copytxt">Copy for WhatsApp</button><button class="b e" id="copyprev">Copy last week</button></div>
+  <button class="b" id="copytxt">Copy for WhatsApp</button><button class="b e" id="copyprev">Copy last week</button><button class="b e" id="markres">Mark in residence</button></div>
  <div class="away" id="away" hidden></div>
  <div id="grid"></div>
 </section>
@@ -319,12 +319,12 @@ function renderRota(){
  for(const s of list){const ds=days.filter(d=>forDay(s.id,iso(d)).some(e=>e.kind==='holiday'||e.kind==='sick'));if(ds.length){const typ=forDay(s.id,iso(ds[0])).find(e=>e.kind==='holiday'||e.kind==='sick').kind;away.push(`${esc(s.name)} (${typ==='sick'?'sick':'holiday'} ${esc(ds.length===1?fmtL(ds[0]):fmtL(ds[0])+' to '+fmtL(ds[ds.length-1]))})`)}}
  $('#away').hidden=!away.length;$('#away').innerHTML='Away this week: '+away.join(', ');
  const cellInner=(s,d)=>{const es=forDay(s.id,iso(d));return es.length?es.map(chip).join(''):(restDay(s,d)?'<span class="chip c-rest">Rest day</span>':'')};
- let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}<th class="hrs" style="text-align:right">Hours</th></tr></thead><tbody>`;
+ let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs" style="text-align:right">Hours</th>':''}</tr></thead><tbody>`;
  for(const s of list){let tot=0;
   h+=`<tr><th class="who">${esc(s.name)}<span class="role">${esc(s.job_title||'')}</span></th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
    h+=`<td class="day${ds===ts?' today':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
-  h+=`<td class="hrs">${tot?hfmt(tot):''}</td></tr>`}
+  h+=(ce?`<td class="hrs">${tot?hfmt(tot):''}</td>`:'')+'</tr>'}
  h+='</tbody></table></div><div class="days-list">';
  for(const d of days){const ds=iso(d);
   h+=`<div class="dcard${ds===ts?' today':''}"><h3>${fmtL(d)}${resBadge(ds)}</h3>`;
@@ -410,6 +410,7 @@ $('#eType').onchange=syncType;$('#eFrom').addEventListener('change',syncType);$(
 $('#ePresets').addEventListener('click',ev=>{const b=ev.target.closest('[data-pre]');if(!b)return;const p=presets.find(x=>x.id===b.dataset.pre);if(!p)return;
  $('#eStart').value=hm(p.start_time);$('#eEnd').value=hm(p.end_time);$('#eBrk').value=p.break_mins||0;if(p.location)$('#eSite').value=p.location;
  $('#ePresets').querySelectorAll('button').forEach(x=>x.style.background='');b.style.background='var(--navyt)'});
+$('#markres').onclick=()=>{setView('team');const ts=iso(week);$('#resFrom').value=ts;$('#resTo').value=ts;$('#fRes').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#resFrom').focus(),400)};
 $('#fRes').addEventListener('submit',async ev=>{ev.preventDefault();if(!canEdit())return;const f=$('#resFrom').value;let t=$('#resTo').value||f;if(t<f)t=f;
  const r=await sb.from('residence').insert({team_id:team,date_from:f,date_to:t,note:$('#resNote').value.trim()||null});if(r.error)return fail(r.error);
  $('#resNote').value='';toast('Residence added');await load()});
