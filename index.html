@@ -256,7 +256,7 @@ const PROPS={'Cleveland':'#E3B92F','35 MHS':'#E58E6B','Frognal':'#6FAE6A','5PP':
 const propColor=l=>l&&l!=='1GS'?(PROPS[l]||'#8a93a3'):null;
 function chip(e,tags){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==='pending';
  const pc=(t==='shift'||t==='training')?propColor(e.location):null;
- const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',pc?'':e.location,e.note].filter(Boolean).join(' · ');
+ const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',t==='toil'?'Day off in lieu':'',pc?'':e.location,(t==='toil'&&e.note==='Day off in lieu')?'':e.note].filter(Boolean).join(' · ');
  const dr=canEdit()&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
  return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}${tags&&tags.length?tags.map(x=>`<span class="ttag" data-te="${esc(x.id)}">+${hfmt(Number(x.days)||1)} TOIL (${dm(x.date_from)})</span>`).join(''):''}</button>`}
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
