@@ -339,7 +339,7 @@ function renderRota(){
   return es.map(e=>chip(e)).join('')};
  let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs" style="text-align:right">Hours</th>':''}</tr></thead><tbody>`;
  for(const s of list){let tot=0;
-  h+=`<tr><th class="who">${esc(s.name)}<span class="role">${esc(s.job_title||'')}</span></th>`;
+  h+=`<tr><th class="who">${esc(s.name)}</th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
    h+=`<td class="day${ds===ts?' today':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
   h+=(ce?`<td class="hrs">${tot?hfmt(tot):''}</td>`:'')+'</tr>'}
