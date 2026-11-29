@@ -466,7 +466,7 @@ function renderTeam(){const ce=canEdit();
 
 const SHIFT_DAYS={full:'Mon, Thu, Fri',two:'Tue, Wed, Sat',sun:'Sunday'};
 const SCHED={
-full:{title:'Full-team day',note:'All three on. Busiest days: bed linen on Monday and Thursday, copper and descaling on Thursday, Friday busy at 1GS. Heavy and deep-clean tasks belong here.',shifts:[
+full:{title:'Full-team day',note:'All three on. Busiest days. One big job per day: Monday bed linen (plus the weekend laundry backlog), Thursday bed linen and shower-head descaling, Friday copper pots. Heavy and deep-clean tasks belong here.',shifts:[
 {name:'Early',time:'08:00-14:00',brk:'No break (6 hours)',tasks:[
 ['08:00-08:15','Exterior lights off. Stairs, dining and living lights on low, kitchen brighter. Quietly tidy kitchen, dining and living rooms.'],
 ['08:15-08:30','Set breakfast table. Empty dishwasher and put away.'],
@@ -491,10 +491,11 @@ full:{title:'Full-team day',note:'All three on. Busiest days: bed linen on Monda
 ['13:35-14:00','Mon & Fri: clean nanny bedroom and bathroom if nanny is staying. Otherwise sweep and clean terraces (weather permitting).'],
 ['14:00-15:00','Clear lunch, clean dining room and kitchen, dishes. Continue laundry.'],
 ['15:00-15:30','BREAK'],
-['15:30-17:30','Thu: polish all copper pots and pans, send a photo to the housekeeping group. Mon & Fri: lower-ground upkeep, laundry, outstanding cleaning.'],
-['17:30-17:50','Check fridge and grocery stock; tell Adriane about shortages for next-morning delivery.'],
-['17:50-18:15','Exterior lights on at dusk. Set the dinner table.'],
-['18:15-18:30','Laundry handover to Late: what is washing, drying, air-drying. Leave the laundry tidy.']]},
+['15:30-17:00','Fri: polish all copper pots and pans, send a photo to the housekeeping group. Mon & Thu: bed linen loads, lower-ground upkeep, outstanding cleaning.'],
+['17:00-17:50','Full turndown of all bedrooms, finished before 18:00: curtains, low lights, beds turned down halfway, pyjamas and plush toys on children\'s beds, water by children\'s beds, lavender mist.'],
+['17:50-18:05','Check fridge and grocery stock; tell Adriane about shortages for next-morning delivery.'],
+['18:05-18:20','Exterior lights on. Set the dinner table.'],
+['18:20-18:30','Handover to Late: laundry status and anything outstanding. Leave the laundry tidy.']]},
 {name:'Late',time:'14:00-20:30',brk:'16:30-16:50 (20 min)',tasks:[
 ['14:00-14:15','Handover from Early. Check priorities with Adriane.'],
 ['14:15-14:40','Prepare family green juice and clean the juicer.'],
@@ -503,11 +504,11 @@ full:{title:'Full-team day',note:'All three on. Busiest days: bed linen on Monda
 ['16:50-18:15','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: ironing and evening upkeep.'],
 ['18:15-18:40','Help Adriane with dinner prep. First-floor tidy.'],
 ['18:40-19:00','Check dinner readiness; assist with serving.'],
-['19:00-19:50','Turndown of all bedrooms while the family dines: curtains, low lights, beds turned down halfway, pyjamas and plush toys on children\'s beds, water, lavender mist.'],
+['19:00-19:50','Dinner support. Keep the first floor presentable; tidy bathrooms after the children\'s baths.'],
 ['19:50-20:00','Check dinner. If the family returns, clean stroller and wheels, shoes, coats.'],
 ['20:00-20:20','Clear and wipe dining area, hoover, clean kitchen, start dishwasher. Wipe children\'s showers.'],
 ['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]},
-two:{title:'Two-person day',note:'One housekeeper off. Daily standards and meals come first; deep cleans are lighter and nothing heavy is scheduled. No copper or descaling on these days.',shifts:[
+two:{title:'Two-person day',note:'One housekeeper off. Daily standards and meals come first; deep cleans are lighter and nothing heavy is scheduled. On Saturdays the family is usually out, so work at a steadier pace.',shifts:[
 {name:'Day',time:'08:00-16:30',brk:'13:30-14:00 (30 min)',tasks:[
 ['08:00-08:40','Lights, quiet tidy, breakfast table, dishwasher, guest WC (then hourly).'],
 ['08:40-09:10','Quick tidy of all bedrooms, basket laundry to the laundry.'],
@@ -530,13 +531,14 @@ two:{title:'Two-person day',note:'One housekeeper off. Daily standards and meals
 ['14:30-14:50','Family green juice; clean the juicer.'],
 ['14:50-15:30','First-floor upkeep, terraces if time and weather allow.'],
 ['15:30-16:00','BREAK'],
-['16:00-18:15','Ironing and evening upkeep. Help Adriane with dinner when asked.'],
-['18:15-18:30','Fridge and grocery check; tell Adriane about shortages.'],
-['18:30-19:00','Exterior lights on. Set dinner table, assist with serving.'],
-['19:00-19:50','Turndown of all bedrooms while the family dines.'],
-['19:50-20:20','Dinner check; stroller, shoes, coats. Clear dining, kitchen, start dishwasher, wipe children\'s showers.'],
+['16:00-17:00','Ironing and evening upkeep.'],
+['17:00-17:50','Full turndown of all bedrooms, finished before 18:00.'],
+['17:50-18:15','Fridge and grocery check; tell Adriane about shortages. Help with dinner prep if asked.'],
+['18:15-19:00','Exterior lights on. Set dinner table, assist with serving.'],
+['19:00-19:50','Dinner support. Keep the first floor presentable; tidy bathrooms after the children\'s baths.'],
+['19:50-20:20','Stroller, shoes, coats. Clear dining, kitchen, start dishwasher, wipe children\'s showers.'],
 ['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]},
-sun:{title:'Sunday half day',note:'Everyone works a short shift. Adriane is off. Keep the house tidy, keep laundry moving, look after meals and turndown. No deep cleans and no linen change.',shifts:[
+sun:{title:'Sunday half day',note:'Everyone works a short shift. Keep the house tidy, keep laundry moving, support meals, turndown before 17:00. No deep cleans and no linen change.',shifts:[
 {name:'Early',time:'08:00-13:00',brk:'No break (5 hours)',tasks:[
 ['08:00-08:40','Lights, quiet tidy, breakfast table, dishwasher, guest WC (then hourly).'],
 ['08:40-09:10','Quick tidy of all bedrooms, basket laundry to the laundry.'],
@@ -547,27 +549,28 @@ sun:{title:'Sunday half day',note:'Everyone works a short shift. Adriane is off.
 ['12:45-13:00','Handover to Middle.']]},
 {name:'Middle',time:'12:00-17:00',brk:'No break (5 hours)',tasks:[
 ['12:00-12:30','Check laundry, guest WC.'],
-['12:30-13:45','Lunch support as arranged for the day. Move laundry on.'],
+['12:30-13:45','Set lunch table, attend to lunch. Move laundry on.'],
 ['13:45-14:30','Clear lunch, clean dining room and kitchen.'],
 ['14:30-15:30','First-floor upkeep, shoes, stroller and coats.'],
-['15:30-16:45','Iron and return laundry with Late.'],
-['16:45-17:00','Fridge and grocery check; handover to Late.']]},
+['15:30-16:00','Iron and return laundry.'],
+['16:00-16:50','Full turndown of all bedrooms before leaving.'],
+['16:50-17:00','Fridge and grocery check; handover to Late.']]},
 {name:'Late',time:'15:30-20:30',brk:'No break (5 hours)',tasks:[
 ['15:30-15:50','Family green juice; clean the juicer.'],
 ['15:50-18:30','Ironing, laundry, first-floor tidy. Exterior lights on at dusk.'],
-['18:30-19:00','Set dinner table; dinner support as arranged.'],
-['19:00-19:50','Turndown of all bedrooms.'],
+['18:30-19:00','Set dinner table; assist with serving.'],
+['19:00-19:50','Dinner support. Tidy bathrooms after the children\'s baths.'],
 ['19:50-20:20','Clear dining, clean kitchen, start dishwasher, wipe children\'s showers.'],
 ['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]}};
 const RULES=['Work quietly around the family and the baby\'s sleep. Hoover only when appropriate. Keep the laundry door closed.',
-'Clean bathrooms and showers daily, checking shower heads and drains. Shower-head descaling is a weekly deep clean on Thursday evening.',
+'Clean bathrooms and showers daily, checking shower heads and drains. Weekly deep jobs: shower-head descaling on Thursday (Late), copper pots on Friday (Middle).',
 'Keep hoovers, mops and buckets out of halls and walkways. Clean and charge the handheld hoover and clean hoover heads daily to protect the rugs.',
 'Clean the guest WC at least hourly on every shift.',
 'Bed linen every Monday and Thursday. Towels every other day or as needed. Bath mats every Tuesday and Friday, and as needed.',
 'All shifts keep the laundry area clean and tidy. Late prioritises ironing and leaves the laundry clean.',
 'When the family returns home: coats away, clean shoes and stroller (including wheels), fold and store it.',
 'Only take the principals\' clothes from inside the baskets. Always check care labels and ask Adriane if unsure.',
-'Middle helps Adriane with lunch; Late helps with dinner when asked.',
+'Middle helps with lunch and completes the full turndown before 18:00. Late focuses on dinner support and lock-up.',
 'Shortages go to Adriane for next-morning delivery. For ad hoc orders contact Angelika or Florence.',
 'Baby naps, family meals and urgent household needs always take priority over the timings.'];
 
