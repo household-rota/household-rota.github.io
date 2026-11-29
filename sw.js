@@ -1,5 +1,5 @@
 // Household Rota service worker: keeps the app shell available, always tries the network first.
-const CACHE = 'rota-v2';
+const CACHE = 'rota-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

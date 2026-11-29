@@ -1,6 +1,6 @@
 {
-  "name": "Household Rota",
-  "short_name": "Rota",
+  "name": "HSKP Rota",
+  "short_name": "HSKP Rota",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

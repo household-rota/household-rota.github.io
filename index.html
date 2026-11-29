@@ -4,12 +4,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rota">
+<meta name="apple-mobile-web-app-title" content="HSKP Rota">
 <meta name="theme-color" content="#253A62">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Household Rota</title>
+<title>HSKP Rota</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1828);--panel:light-dark(#f4f6fa,#162238);--ink:light-dark(#262626,#e7ebf3);--mute:light-dark(#646b78,#9ba5b8);--line:light-dark(#d8dde7,#2a3854);--navy:#253A62;--navyt:light-dark(#e2e8f3,#22365c);--navyi:light-dark(#253A62,#cfdaf0);--rose:#D8A5A0;--roset:light-dark(#f7e5e3,#4b3433);--rosei:light-dark(#7a3f39,#f2cfcb);--sick:light-dark(#f5e8cc,#46391f);--sicki:light-dark(#6d531a,#f0dcaa);--rest:light-dark(#f0f2f5,#1b2840)}
@@ -125,14 +125,14 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </style></head><body>
 
 <section id="login" hidden>
- <h1>Household Rota</h1><p style="color:var(--mute);margin:0">Sign in with the email and password you were given.</p>
+ <h1>HSKP Rota</h1><p style="color:var(--mute);margin:0">Sign in with the email and password you were given.</p>
  <form id="fL"><label>Email<input type="email" id="lEmail" autocomplete="username" required></label>
  <label>Password<input type="password" id="lPass" autocomplete="current-password" required></label>
  <button class="b p" style="min-height:46px">Sign in</button><p class="status" id="lMsg"></p></form>
 </section>
 
 <div id="app" hidden>
-<header><div class="top"><h1>Household Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
+<header><div class="top"><h1>HSKP Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
 <p class="sub" id="sub"></p>
 <nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="activity" hidden id="navAct">Activity</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
 <main>
@@ -178,7 +178,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </section>
 <section id="v-help" hidden>
  <div class="help">
- <h2>How to use the Household Rota</h2>
+ <h2>How to use the HSKP Rota</h2>
  <h3>Getting started</h3>
  <ol><li>Open <b>household-rota.github.io</b> in Safari on your iPhone.</li><li>Sign in with the email and password you were given.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>. You will now have the Rota icon on your phone.</li><li>Tap <b>Password</b> at the top to choose your own password.</li></ol>
  <h3>Your rota</h3>
