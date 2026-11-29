@@ -74,6 +74,10 @@ td.hrs.red{background:light-dark(#fbe9e7,#3e2320)}td.hrs.red .x{background:#c039
 .day.locked{background:repeating-linear-gradient(135deg,#f3f4f7 0 8px,#eceef3 8px 16px)}.day.locked .chip{opacity:.85}
 .resb small{display:block;font-weight:400;font-size:10px}
 .act{list-style:none;margin:0;padding:0}.act li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #e6e9ef;font-size:15px}.act time{color:#6b7385;font-size:13px;padding-top:2px}.act b{color:#253A62}.act .ch{color:#4a5263;font-size:14px;margin-top:2px}.act h3{font-size:14px;color:#6b7385;margin:18px 0 0;text-transform:uppercase;letter-spacing:.04em}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.seg button{flex:1;min-width:110px;border:1px solid #cfd5e1;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;color:#253A62;cursor:pointer}.seg button small{display:block;font-size:12px;color:#6b7385}.seg button[aria-pressed=true]{background:#253A62;color:#fff;border-color:#253A62}.seg button[aria-pressed=true] small{color:#d6deec}
+.shgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.shcard{border:1px solid #e1e5ec;border-radius:12px;overflow:hidden;background:#fff}.shcard header{background:#253A62;color:#fff;padding:10px 12px}.shcard header b{font-size:17px}.shcard header span{float:right;font-size:15px}.shcard header small{display:block;color:#D8A5A0;font-size:12px;margin-top:2px}
+.shcard ul{list-style:none;margin:0;padding:0}.shcard li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:8px 12px;border-top:1px solid #eef0f4;font-size:14px;line-height:1.4}.shcard li time{color:#6b7385;font-size:13px}.shcard li.brk{background:#fbf0c9;color:#7a5a00}.dtag{display:inline-block;background:#D8A5A0;color:#253A62;border-radius:6px;padding:0 5px;font-size:12px;font-weight:600;margin-right:3px}
+.shh{font-size:17px;color:#253A62;margin:22px 0 6px}.shrules{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.shrules li{margin:4px 0}
 .resb svg{width:11px;height:11px;vertical-align:-1px;margin-right:3px}
 .dcard h3 .resb{display:inline-block;margin:0 0 0 8px;vertical-align:1px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:5px 11px;cursor:pointer;min-height:34px}
@@ -134,7 +138,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 <div id="app" hidden>
 <header><div class="top"><h1>HSKP Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
 <p class="sub" id="sub"></p>
-<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="activity" hidden id="navAct">Activity</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
+<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="shifts">Shifts</button><button data-v="activity" hidden id="navAct">Activity</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
 <main>
 <div class="status" id="status"></div>
 <section id="v-rota">
@@ -204,6 +208,13 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h3>Need help?</h3>
  <p>Forgotten your password, or something looks wrong? Contact <b>Angelika</b> or <b>Florence</b>.</p>
  </div>
+</section>
+<section id="v-shifts" hidden>
+ <div class="bar"><h2>Shift schedule</h2></div>
+ <div class="seg" id="shSeg"><button data-k="full">Full team<small>Mon, Thu, Fri</small></button><button data-k="two">Two on<small>Tue, Wed, Sat</small></button><button data-k="sun">Sunday<small>Half day</small></button></div>
+ <p class="note" id="shNote"></p>
+ <div class="shgrid" id="shGrid"></div>
+ <h3 class="shh">Rules for all shifts</h3><ol class="shrules" id="shRules"></ol>
 </section>
 <section id="v-activity" hidden>
  <div class="bar"><h2>Activity</h2></div>
@@ -453,6 +464,127 @@ function renderTeam(){const ce=canEdit();
  $('#teamBody').innerHTML=roster().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job_title||'')}</td><td>${esc((s.rest_days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>DN[i]).join(', ')||'None set')}</td><td class="n">${hfmt(Number(s.allowance)||0)}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-sid="${esc(s.id)}">Edit</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No one yet.</td></tr>';
 }
 
+const SHIFT_DAYS={full:'Mon, Thu, Fri',two:'Tue, Wed, Sat',sun:'Sunday'};
+const SCHED={
+full:{title:'Full-team day',note:'All three on. Busiest days: bed linen on Monday and Thursday, copper and descaling on Thursday, Friday busy at 1GS. Heavy and deep-clean tasks belong here.',shifts:[
+{name:'Early',time:'08:00-14:00',brk:'No break (6 hours)',tasks:[
+['08:00-08:15','Exterior lights off. Stairs, dining and living lights on low, kitchen brighter. Quietly tidy kitchen, dining and living rooms.'],
+['08:15-08:30','Set breakfast table. Empty dishwasher and put away.'],
+['08:30-08:40','Clean and restock guest WC, then check it every hour. Stay attentive to the family waking and breakfast.'],
+['08:40-09:10','Quick tidy of master, nursery, Shay & Levi and Erin & Loli bedrooms: make beds, take basket laundry to the laundry.'],
+['09:10-09:30','Clear and wipe breakfast table, load dishwasher, quick tidy of dining and living rooms. Ask before hoovering near the family.'],
+['09:30-10:15','Thorough kitchen clean: worktops, sink, appliances, surfaces; dust, hoover, organise.'],
+['10:15-10:40','Full dining-room clean.'],
+['10:40-11:25','Full living-room clean; return toys to their places.'],
+['11:25-12:05','First-floor living areas, entrance and corridors: dust, hoover, mop.'],
+['12:05-12:45','Full clean of Erin & Loli bedroom and bathroom.'],
+['12:45-13:40','Mon & Thu: change bed linen in the children\'s rooms (and nanny room if staying), linen to laundry. Fri: change bath mats, deep touch-up of first floor, shoes, stroller and coats.'],
+['13:40-14:00','Final first-floor check and bins. Handover to Late at 14:00: issues, maintenance, anything outstanding.']]},
+{name:'Middle',time:'10:00-18:30',brk:'15:00-15:30 (30 min)',tasks:[
+['10:00-10:30','Nursery clean when baby is here. Otherwise check laundry and recharge the fairy lights by the downstairs sofa.'],
+['10:30-11:20','Full clean of master bedroom and bathroom. Mon & Thu: change master bed linen. Only take laundry from the basket.'],
+['11:20-11:55','Full clean of Shay & Levi bedroom and bathroom.'],
+['11:55-12:10','Lower-ground communal areas and stairs; wipe handrails. Keep noise down near the nursery.'],
+['12:10-12:25','Sort laundry, check labels, treat stains, start loads (bed linen first on Mon & Thu). Ask Adriane if unsure.'],
+['12:25-12:55','Set table for 13:00 lunch. Help Adriane with lunch if asked.'],
+['12:55-13:35','Attend to family lunch. Move laundry on.'],
+['13:35-14:00','Mon & Fri: clean nanny bedroom and bathroom if nanny is staying. Otherwise sweep and clean terraces (weather permitting).'],
+['14:00-15:00','Clear lunch, clean dining room and kitchen, dishes. Continue laundry.'],
+['15:00-15:30','BREAK'],
+['15:30-17:30','Thu: polish all copper pots and pans, send a photo to the housekeeping group. Mon & Fri: lower-ground upkeep, laundry, outstanding cleaning.'],
+['17:30-17:50','Check fridge and grocery stock; tell Adriane about shortages for next-morning delivery.'],
+['17:50-18:15','Exterior lights on at dusk. Set the dinner table.'],
+['18:15-18:30','Laundry handover to Late: what is washing, drying, air-drying. Leave the laundry tidy.']]},
+{name:'Late',time:'14:00-20:30',brk:'16:30-16:50 (20 min)',tasks:[
+['14:00-14:15','Handover from Early. Check priorities with Adriane.'],
+['14:15-14:40','Prepare family green juice and clean the juicer.'],
+['14:40-16:30','Iron, fold and return clean laundry to rooms. Mon & Thu: fold and put away bed linen. Ask before handling the principals\' clothing.'],
+['16:30-16:50','BREAK'],
+['16:50-18:15','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: ironing and evening upkeep.'],
+['18:15-18:40','Help Adriane with dinner prep. First-floor tidy.'],
+['18:40-19:00','Check dinner readiness; assist with serving.'],
+['19:00-19:50','Turndown of all bedrooms while the family dines: curtains, low lights, beds turned down halfway, pyjamas and plush toys on children\'s beds, water, lavender mist.'],
+['19:50-20:00','Check dinner. If the family returns, clean stroller and wheels, shoes, coats.'],
+['20:00-20:20','Clear and wipe dining area, hoover, clean kitchen, start dishwasher. Wipe children\'s showers.'],
+['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]},
+two:{title:'Two-person day',note:'One housekeeper off. Daily standards and meals come first; deep cleans are lighter and nothing heavy is scheduled. No copper or descaling on these days.',shifts:[
+{name:'Day',time:'08:00-16:30',brk:'13:30-14:00 (30 min)',tasks:[
+['08:00-08:40','Lights, quiet tidy, breakfast table, dishwasher, guest WC (then hourly).'],
+['08:40-09:10','Quick tidy of all bedrooms, basket laundry to the laundry.'],
+['09:10-09:30','Clear breakfast, load dishwasher, quick tidy of dining and living.'],
+['09:30-10:00','Kitchen clean (daily standard).'],
+['10:00-10:30','Nursery clean when baby is here. Otherwise check laundry and start loads.'],
+['10:30-11:15','Master bedroom and bathroom (daily clean).'],
+['11:15-11:50','Children\'s bathrooms and quick bedroom clean (Shay & Levi, Erin & Loli). Tue: change bath mats.'],
+['11:50-12:25','Dining and living rooms: tidy, dust, hoover. Entrance and corridors.'],
+['12:25-12:55','Set table for 13:00 lunch, help Adriane if asked.'],
+['12:55-13:30','Attend to family lunch. Move laundry on.'],
+['13:30-14:00','BREAK'],
+['14:00-14:30','Clear lunch, clean dining room and kitchen.'],
+['14:30-16:15','Laundry, first-floor upkeep, shoes, stroller and coats when the family returns.'],
+['16:15-16:30','Handover to Late.']]},
+{name:'Late',time:'12:00-20:30',brk:'15:30-16:00 (30 min)',tasks:[
+['12:00-12:15','Check priorities with Adriane. Check laundry.'],
+['12:15-13:00','Lower-ground communal areas and stairs. Wed: nanny bedroom and bathroom if nanny is staying.'],
+['13:00-14:30','Ironing, fold and return laundry. Guest WC check.'],
+['14:30-14:50','Family green juice; clean the juicer.'],
+['14:50-15:30','First-floor upkeep, terraces if time and weather allow.'],
+['15:30-16:00','BREAK'],
+['16:00-18:15','Ironing and evening upkeep. Help Adriane with dinner when asked.'],
+['18:15-18:30','Fridge and grocery check; tell Adriane about shortages.'],
+['18:30-19:00','Exterior lights on. Set dinner table, assist with serving.'],
+['19:00-19:50','Turndown of all bedrooms while the family dines.'],
+['19:50-20:20','Dinner check; stroller, shoes, coats. Clear dining, kitchen, start dishwasher, wipe children\'s showers.'],
+['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]},
+sun:{title:'Sunday half day',note:'Everyone works a short shift. Adriane is off. Keep the house tidy, keep laundry moving, look after meals and turndown. No deep cleans and no linen change.',shifts:[
+{name:'Early',time:'08:00-13:00',brk:'No break (5 hours)',tasks:[
+['08:00-08:40','Lights, quiet tidy, breakfast table, dishwasher, guest WC (then hourly).'],
+['08:40-09:10','Quick tidy of all bedrooms, basket laundry to the laundry.'],
+['09:10-09:40','Clear breakfast, load dishwasher, tidy dining and living.'],
+['09:40-10:30','Kitchen clean (daily standard), start laundry.'],
+['10:30-11:30','Bathrooms daily clean (master and children\'s).'],
+['11:30-12:45','First-floor tidy and hoover. Nursery quick tidy if baby is here.'],
+['12:45-13:00','Handover to Middle.']]},
+{name:'Middle',time:'12:00-17:00',brk:'No break (5 hours)',tasks:[
+['12:00-12:30','Check laundry, guest WC.'],
+['12:30-13:45','Lunch support as arranged for the day. Move laundry on.'],
+['13:45-14:30','Clear lunch, clean dining room and kitchen.'],
+['14:30-15:30','First-floor upkeep, shoes, stroller and coats.'],
+['15:30-16:45','Iron and return laundry with Late.'],
+['16:45-17:00','Fridge and grocery check; handover to Late.']]},
+{name:'Late',time:'15:30-20:30',brk:'No break (5 hours)',tasks:[
+['15:30-15:50','Family green juice; clean the juicer.'],
+['15:50-18:30','Ironing, laundry, first-floor tidy. Exterior lights on at dusk.'],
+['18:30-19:00','Set dinner table; dinner support as arranged.'],
+['19:00-19:50','Turndown of all bedrooms.'],
+['19:50-20:20','Clear dining, clean kitchen, start dishwasher, wipe children\'s showers.'],
+['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]}};
+const RULES=['Work quietly around the family and the baby\'s sleep. Hoover only when appropriate. Keep the laundry door closed.',
+'Clean bathrooms and showers daily, checking shower heads and drains. Shower-head descaling is a weekly deep clean on Thursday evening.',
+'Keep hoovers, mops and buckets out of halls and walkways. Clean and charge the handheld hoover and clean hoover heads daily to protect the rugs.',
+'Clean the guest WC at least hourly on every shift.',
+'Bed linen every Monday and Thursday. Towels every other day or as needed. Bath mats every Tuesday and Friday, and as needed.',
+'All shifts keep the laundry area clean and tidy. Late prioritises ironing and leaves the laundry clean.',
+'When the family returns home: coats away, clean shoes and stroller (including wheels), fold and store it.',
+'Only take the principals\' clothes from inside the baskets. Always check care labels and ask Adriane if unsure.',
+'Middle helps Adriane with lunch; Late helps with dinner when asked.',
+'Shortages go to Adriane for next-morning delivery. For ad hoc orders contact Angelika or Florence.',
+'Baby naps, family meals and urgent household needs always take priority over the timings.'];
+
+let shKind=null;
+function renderShifts(){
+ const t=teams.find(x=>x.id===team);const london=/london/i.test(t?.name||team||'');
+ if(!london){$('#shSeg').hidden=true;$('#shRules').innerHTML='';$('#shGrid').innerHTML='<div class="empty">The shift schedule for this team has not been set up yet.</div>';$('#shNote').textContent='';return}
+ $('#shSeg').hidden=false;
+ if(!shKind){const g=new Date().getDay();shKind=g===0?'sun':[2,3,6].includes(g)?'two':'full'}
+ document.querySelectorAll('#shSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===shKind));
+ const S=SCHED[shKind];$('#shNote').textContent=S.note;
+ const tag=x=>esc(x).replace(/\b(Mon &amp; Thu|Mon &amp; Fri|Mon|Tue|Wed|Thu|Fri):/g,'<span class="dtag">$1</span>');
+ $('#shGrid').innerHTML=S.shifts.map(sh=>`<div class="shcard"><header><b>${esc(sh.name)}</b><span>${esc(sh.time)}</span><small>Break: ${esc(sh.brk)}</small></header><ul>${sh.tasks.map(([tm,tx])=>`<li class="${tx==='BREAK'?'brk':''}"><time>${esc(tm)}</time><div>${tx==='BREAK'?'Break':tag(tx)}</div></li>`).join('')}</ul></div>`).join('');
+ $('#shRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
+}
+$('#shSeg').addEventListener('click',ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;shKind=b.dataset.k;renderShifts()});
+
 /* ---------- activity ---------- */
 async function renderActivity(){
  const box=$('#actList');box.innerHTML='<div class="empty">Loading…</div>';
@@ -516,9 +648,9 @@ function render(){
  document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());document.querySelectorAll('.adm').forEach(b=>b.hidden=!isAdmin());
  $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  const np=canEdit()?entries.filter(e=>e.status==='pending').length:0;$('#badge').hidden=!np;$('#badge').textContent=np;
- if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();else if(view==='activity')renderActivity();
+ if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();else if(view==='activity')renderActivity();else if(view==='shifts')renderShifts();
 }
-function setView(v){if((v==='logins'||v==='activity')&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','activity','logins','help'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
+function setView(v){if((v==='logins'||v==='activity')&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','shifts','activity','logins','help'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('#prev').onclick=()=>{week=addDays(week,-7);render()};$('#next').onclick=()=>{week=addDays(week,7);render()};$('#today').onclick=()=>{week=monday(new Date());render()};
 $('#year').onchange=render;
