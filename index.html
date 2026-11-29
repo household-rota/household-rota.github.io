@@ -71,6 +71,9 @@ td.hrs.red{background:light-dark(#fbe9e7,#3e2320)}td.hrs.red .x{background:#c039
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
 .tile{background:var(--panel);border-radius:8px;padding:12px 14px}.tile b{display:block;font-size:28px;line-height:1.1;color:var(--navyi)}.tile span{font-size:14px;color:var(--mute)}
 .resb{display:block;font-size:11px;font-weight:700;color:#253A62;background:#D8A5A0;border-radius:4px;margin-top:4px;padding:1px 4px;white-space:nowrap}
+.day.locked{background:repeating-linear-gradient(135deg,#f3f4f7 0 8px,#eceef3 8px 16px)}.day.locked .chip{opacity:.85}
+.resb small{display:block;font-weight:400;font-size:10px}
+.act{list-style:none;margin:0;padding:0}.act li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #e6e9ef;font-size:15px}.act time{color:#6b7385;font-size:13px;padding-top:2px}.act b{color:#253A62}.act .ch{color:#4a5263;font-size:14px;margin-top:2px}.act h3{font-size:14px;color:#6b7385;margin:18px 0 0;text-transform:uppercase;letter-spacing:.04em}
 .resb svg{width:11px;height:11px;vertical-align:-1px;margin-right:3px}
 .dcard h3 .resb{display:inline-block;margin:0 0 0 8px;vertical-align:1px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:5px 11px;cursor:pointer;min-height:34px}
@@ -131,13 +134,13 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 <div id="app" hidden>
 <header><div class="top"><h1>Household Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
 <p class="sub" id="sub"></p>
-<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
+<nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="activity" hidden id="navAct">Activity</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
 <main>
 <div class="status" id="status"></div>
 <section id="v-rota">
  <div class="bar"><h2 id="wk">This week</h2>
   <button class="b" id="prev" aria-label="Previous week">‹</button><button class="b" id="today">Today</button><button class="b" id="next" aria-label="Next week">›</button>
-  <button class="b" id="copytxt">Copy for WhatsApp</button><button class="b e" id="copyprev">Copy last week</button><button class="b e" id="markres">Mark in residence</button></div>
+  <button class="b" id="copytxt">Copy for WhatsApp</button><button class="b e" id="copyprev">Copy last week</button><button class="b e adm" id="markres">Mark in residence</button></div>
  <div class="away" id="away" hidden></div>
  <div id="grid"></div>
 </section>
@@ -168,7 +171,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Role</th><th>Rest days</th><th>Allowance</th><th class="e"></th></tr></thead><tbody id="teamBody"></tbody></table></div>
  <h2 style="font-size:19px;margin:28px 0 10px">Client in residence</h2>
  <div class="scroll"><table class="list"><thead><tr><th>From</th><th>To</th><th>Note</th><th class="e"></th></tr></thead><tbody id="resBody"></tbody></table></div>
- <form class="mini e" id="fRes"><label>From<input type="date" id="resFrom" required></label><label>To<input type="date" id="resTo" required></label><label>Note<input id="resNote" autocomplete="off"></label><button class="b p">Add period</button></form>
+ <form class="mini e adm" id="fRes"><label>From<input type="date" id="resFrom" required></label><label>To<input type="date" id="resTo" required></label><label>Note<input id="resNote" autocomplete="off"></label><button class="b p">Add period</button></form>
  <h2 style="font-size:19px;margin:28px 0 10px">Preset shifts</h2>
  <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Times</th><th>Location</th><th>When</th><th class="e"></th></tr></thead><tbody id="preBody"></tbody></table></div>
  <form class="mini e" id="fPre"><label>Name<input id="preLabel" required autocomplete="off"></label><label>Start<input type="time" id="preStart" required></label><label>End<input type="time" id="preEnd" required></label><label>Location<input id="preLoc" list="sites" autocomplete="off"></label><label>When<select id="preMode"><option value="any">Any time</option><option value="residence">In residence</option><option value="away">Client away</option></select></label><button class="b p">Add preset</button></form>
@@ -201,6 +204,11 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h3>Need help?</h3>
  <p>Forgotten your password, or something looks wrong? Contact <b>Angelika</b> or <b>Florence</b>.</p>
  </div>
+</section>
+<section id="v-activity" hidden>
+ <div class="bar"><h2>Activity</h2></div>
+ <p class="note" style="margin-top:0">Every change to the rota and residence periods, newest first, with who made it. Only admins can see this page.</p>
+ <div id="actList"></div>
 </section>
 <section id="v-logins" hidden>
  <div class="bar"><h2>Logins</h2></div>
@@ -295,11 +303,14 @@ const propColor=l=>l&&l!=='1GS'?(PROPS[l]||'#8a93a3'):null;
 function chip(e,tags){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==='pending';
  const pc=(t==='shift'||t==='training')?propColor(e.location):null;
  const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',t==='toil'?'Day off in lieu':'',pc?'':e.location,(t==='toil'&&e.note==='Day off in lieu')?'':e.note].filter(Boolean).join(' · ');
- const dr=canEdit()&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
+ const dr=canEdit()&&!lockedEntry(e)&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
  return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}${tags&&tags.length?tags.map(x=>`<span class="ttag" data-te="${esc(x.id)}">+${hfmt(Number(x.days)||1)} TOIL (${dm(x.date_from)})</span>`).join(''):''}</button>`}
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
-const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence</span>`:'';
+const LOCKMSG='Residence days are managed by Angelika or Florence.';
+const lockedDay=ds=>!isAdmin()&&canEdit()&&inRes(ds);
+const lockedEntry=e=>!isAdmin()&&canEdit()&&!!e&&residence.some(r=>r.date_from<=e.date_to&&r.date_to>=e.date_from);
+const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence${lockedDay(ds)?'<small>Managed by Angelika or Florence</small>':''}</span>`:'';
 function weekSum(s,days,tot){let worked=0;const c={off:0,toil:0,holiday:0,sick:0};
  for(const d of days){const es=forDay(s.id,iso(d));
   if(es.some(e=>e.kind==='shift'||e.kind==='training'))worked++;
@@ -316,7 +327,7 @@ function coverRow(days,list){
   return `<td class="${warn?'warn':''}"><b>${on}</b> on · ${off} off${warn?'<br>Short cover':''}</td>`}).join('')+'<td></td></tr></tfoot>'}
 const leaveDays=(e,s,y,from,to)=>workDays(s,from||e.date_from,to||e.date_to,y)*(e.half_day&&e.date_from===e.date_to?0.5:1);
 const rangeTxt=e=>e.date_from===e.date_to?fmtL(parse(e.date_from)):fmtL(parse(e.date_from))+' to '+fmtL(parse(e.date_to));
-const fail=(err,what)=>{console.error(err);toast(what||'Something went wrong, please try again.');return null};
+const fail=(err,what)=>{console.error(err);const m=String(err?.message||'');toast(m.includes('RESIDENCE_LOCK')||(!isAdmin()&&m.includes('residence'))?LOCKMSG:(err?.code==='23505'||m.includes('one_toil_earned'))?'This person already has TOIL earned for that day.':(what||'Something went wrong, please try again.'));return null};
 
 /* ---------- auth ---------- */
 async function boot(){
@@ -353,7 +364,7 @@ async function startApp(){
  team=teams.some(x=>x.id===saved)?saved:(teams.some(x=>x.id===profile.team_id)?profile.team_id:teams[0].id);
  $('#teamSel').innerHTML=teams.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
  $('#teamSel').value=team;$('#teamSel').hidden=teams.length<2;
- $('#navLogins').hidden=!isAdmin();
+ $('#navLogins').hidden=!isAdmin();$('#navAct').hidden=!isAdmin();
  await load();
 }
 $('#teamSel').onchange=async()=>{team=$('#teamSel').value;try{localStorage.setItem('rota.team',team)}catch{};await load()};
@@ -393,7 +404,7 @@ function renderRota(){
  for(const s of list){let tot=0;
   h+=`<tr><th class="who">${esc(s.name)}</th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
-   h+=`<td class="day${ds===ts?' today':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
+   const lk=lockedDay(ds);h+=`<td class="day${ds===ts?' today':''}${lk?' locked':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce&&!lk?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
   h+=(ce?weekSum(s,days,tot):'')+'</tr>'}
  h+='</tbody>'+(ce?coverRow(days,list):'')+'</table></div><div class="days-list">';
  for(const d of days){const ds=iso(d);
@@ -436,11 +447,39 @@ function balances(s,y){const ts=todayS(),yest=iso(addDays(new Date(),-1));let ta
 function workDaysAll(e,s){let n=0;let d=parse(e.date_from);const end=parse(e.date_to);while(d<=end){if(!restDay(s,d))n++;d=addDays(d,1)}return n*(e.half_day&&e.date_from===e.date_to?0.5:1)}
 function renderTeam(){const ce=canEdit();
  $('#resBody').innerHTML=residence.map(r=>editRes===r.id?`<tr data-rid="${esc(r.id)}"><td><input type="date" class="rf" value="${esc(r.date_from)}"></td><td><input type="date" class="rt" value="${esc(r.date_to)}"></td><td><input class="rn" value="${esc(r.note||'')}" autocomplete="off"></td><td class="e" style="text-align:center;white-space:nowrap"><button class="b p" data-saveres="${esc(r.id)}">Save</button> <button class="b" data-cancelres="1">Cancel</button></td></tr>`
-  :`<tr><td>${esc(fmtL(parse(r.date_from)))}</td><td>${esc(fmtL(parse(r.date_to)))}</td><td>${esc(r.note||'')}</td><td class="e" style="text-align:center;white-space:nowrap">${ce?`<button class="b" data-editres="${esc(r.id)}">Edit</button> <button class="b" data-delres="${esc(r.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">No residence periods yet.</td></tr>';
+  :`<tr><td>${esc(fmtL(parse(r.date_from)))}</td><td>${esc(fmtL(parse(r.date_to)))}</td><td>${esc(r.note||'')}</td><td class="e" style="text-align:center;white-space:nowrap">${isAdmin()?`<button class="b" data-editres="${esc(r.id)}">Edit</button> <button class="b" data-delres="${esc(r.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4">No residence periods yet.</td></tr>';
  const MODE={any:'Any time',residence:'In residence',away:'Client away'};
  $('#preBody').innerHTML=presets.map(p=>`<tr><td>${esc(p.label)}</td><td style="white-space:nowrap">${esc(hm(p.start_time)+'-'+hm(p.end_time))}</td><td>${esc(p.location||'')}</td><td>${esc(MODE[p.mode]||'')}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-delpre="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No presets yet.</td></tr>';
  $('#teamBody').innerHTML=roster().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.job_title||'')}</td><td>${esc((s.rest_days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>DN[i]).join(', ')||'None set')}</td><td class="n">${hfmt(Number(s.allowance)||0)}</td><td class="e" style="text-align:center">${ce?`<button class="b" data-sid="${esc(s.id)}">Edit</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">No one yet.</td></tr>';
 }
+
+/* ---------- activity ---------- */
+async function renderActivity(){
+ const box=$('#actList');box.innerHTML='<div class="empty">Loading…</div>';
+ const {data,error}=await sb.from('change_log').select('*').eq('team_id',team).order('at',{ascending:false}).limit(300);
+ if(error){box.innerHTML='<div class="empty">Could not load activity.</div>';return}
+ if(!data.length){box.innerHTML='<div class="empty">No changes recorded yet. Changes made from now on will appear here.</div>';return}
+ const nm=id=>(staff.find(x=>x.id===id)||allStaff.find(x=>x.id===id))?.name||'someone';
+ const dl=e=>e.date_from===e.date_to?fmtL(parse(e.date_from)):fmtL(parse(e.date_from))+' to '+fmtL(parse(e.date_to));
+ const what=e=>esc(label(e))+(e.location&&e.location!=='1GS'?' at '+esc(e.location):'');
+ const desc=r=>{const o=r.old_row,n=r.new_row;
+  if(r.tbl==='residence'){const x=n||o;const rng=dm(x.date_from)+' to '+dm(x.date_to)+(x.note?' ('+esc(x.note)+')':'');
+   return r.action==='insert'?'Added residence '+rng:r.action==='delete'?'Removed residence '+rng:'Changed residence to '+rng+(o?' <span class="ch">was '+dm(o.date_from)+' to '+dm(o.date_to)+'</span>':'')}
+  if(r.action==='insert')return (n.status==='pending'?'Requested ':'Added ')+'<b>'+esc(nm(n.staff_id))+'</b> '+what(n)+', '+dl(n);
+  if(r.action==='delete')return 'Deleted <b>'+esc(nm(o.staff_id))+'</b> '+what(o)+', '+dl(o);
+  if(o.status!==n.status&&n.status!=='pending')return (n.status==='approved'?'Approved':'Declined')+' <b>'+esc(nm(n.staff_id))+'</b> '+what(n)+', '+dl(n);
+  const ch=[];
+  if(o.staff_id!==n.staff_id)ch.push('person '+esc(nm(o.staff_id))+' → '+esc(nm(n.staff_id)));
+  if(o.date_from!==n.date_from||o.date_to!==n.date_to)ch.push('date '+dl(o)+' → '+dl(n));
+  if(o.kind!==n.kind||o.start_time!==n.start_time||o.end_time!==n.end_time)ch.push(esc(label(o))+' → '+esc(label(n)));
+  if((o.location||'')!==(n.location||''))ch.push('place '+esc(o.location||'none')+' → '+esc(n.location||'none'));
+  if((o.note||'')!==(n.note||''))ch.push('note '+(n.note?'“'+esc(n.note)+'”':'removed'));
+  return 'Updated <b>'+esc(nm(n.staff_id))+'</b> '+what(n)+', '+dl(n)+(ch.length?'<div class="ch">'+ch.join(' · ')+'</div>':'')};
+ let h='',day='';
+ for(const r of data){const at=new Date(r.at);const dk=iso(at);
+  if(dk!==day){if(day)h+='</ul>';day=dk;h+=`<h3>${esc(fmtL(at))}</h3><ul class="act">`}
+  h+=`<li><time>${pad(at.getHours())}:${pad(at.getMinutes())}</time><div><b>${esc((r.user_name||'Someone').split(' ')[0])}</b> · ${desc(r)}</div></li>`}
+ box.innerHTML=h+'</ul>'}
 function renderLogins(){
  const topt=v=>`<option value="">No team</option>`+teams.map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.name)}</option>`).join('');
  const aopt=v=>['staff','manager','admin'].map(a=>`<option value="${a}"${a===v?' selected':''}>${a[0].toUpperCase()+a.slice(1)}</option>`).join('');
@@ -474,12 +513,12 @@ function renderRequests(){
 function render(){
  const t=teams.find(x=>x.id===team);
  $('#sub').textContent=(t?t.name+' team':'')+(t?.timezone?' · times are '+(t.timezone==='Europe/Athens'?'Athens':'UK')+' time':'')+(canEdit()?'':' · view only');
- document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());
+ document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());document.querySelectorAll('.adm').forEach(b=>b.hidden=!isAdmin());
  $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  const np=canEdit()?entries.filter(e=>e.status==='pending').length:0;$('#badge').hidden=!np;$('#badge').textContent=np;
- if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();
+ if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();else if(view==='activity')renderActivity();
 }
-function setView(v){if(v==='logins'&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','logins','help'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
+function setView(v){if((v==='logins'||v==='activity')&&!isAdmin())v='rota';view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['rota','requests','leave','team','activity','logins','help'].forEach(x=>$('#v-'+x).hidden=x!==v);render()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 $('#prev').onclick=()=>{week=addDays(week,-7);render()};$('#next').onclick=()=>{week=addDays(week,7);render()};$('#today').onclick=()=>{week=monday(new Date());render()};
 $('#year').onchange=render;
@@ -524,7 +563,7 @@ $('#grid').addEventListener('dragleave',ev=>{const td=ev.target.closest('td.day'
 $('#grid').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('td.drop').forEach(x=>x.classList.remove('drop'))});
 $('#grid').addEventListener('drop',async ev=>{const td=ev.target.closest('td.day');if(!td||!dragId)return;ev.preventDefault();td.classList.remove('drop');
  const e=entries.find(x=>x.id===dragId);dragId=null;if(!e||!canEdit())return;
- const sid=td.dataset.s,ds=td.dataset.d;if(sid===e.staff_id&&ds===e.date_from)return;
+ const sid=td.dataset.s,ds=td.dataset.d;if(sid===e.staff_id&&ds===e.date_from)return;if(lockedEntry(e)||lockedDay(ds)){toast(LOCKMSG);return}
  const target=entries.filter(x=>x.staff_id===sid&&x.status!=='declined'&&covers(x,ds));
  const same=target.filter(x=>x.date_from===x.date_to&&(x.kind==='shift'||x.kind==='training'||x.kind==='off'));
  if(same.length===1&&ds===e.date_from)return swapStaff(e,same[0]);
@@ -548,7 +587,8 @@ $('#v-team').addEventListener('click',async ev=>{
  const r=b.dataset.delres?await sb.from('residence').delete().eq('id',b.dataset.delres):await sb.from('shift_presets').delete().eq('id',b.dataset.delpre);
  if(r.error)return fail(r.error);toast('Deleted');await load()});
 function openEntry(e,sid,ds){
- const ce=canEdit();if(!ce&&!e)return;editing=e||null;
+ const lk=e?lockedEntry(e):lockedDay(ds||todayS());if(!e&&lk&&ds){toast(LOCKMSG);return}
+ const ce=canEdit()&&!lk;if(!ce&&!e)return;editing=e||null;
  $('#eStaff').innerHTML=roster().map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
  $('#eTitle').textContent=e?(ce?'Edit entry':'Details'):'Add entry';
  $('#eStaff').value=e?e.staff_id:(sid||roster()[0]?.id||'');
@@ -557,7 +597,7 @@ function openEntry(e,sid,ds){
  $('#eStart').value=hm(e?.start_time)||'09:00';$('#eEnd').value=hm(e?.end_time)||'17:00';$('#eBrk').value=e?.break_mins??0;
  $('#eSite').value=e?.location||'';$('#eNote').value=e?.note||'';$('#eRep').value='0';
  $('#eDays').value=e?.days??1;$('#eHalf').checked=!!e?.half_day;$('#eFor').value=e?.toil_for||'';
- $('#eStatus').hidden=!e||!e.status||e.status==='approved';$('#eStatus').textContent=e?.status==='pending'?'Status: waiting for approval (approve it in Requests).':e?.status==='declined'?'Status: declined.':'';
+ $('#eStatus').hidden=!(lk&&e)&&(!e||!e.status||e.status==='approved');$('#eStatus').textContent=lk&&e?LOCKMSG:e?.status==='pending'?'Status: waiting for approval (approve it in Requests).':e?.status==='declined'?'Status: declined.':'';
  $('#eDel').hidden=!e||!ce;$('#eDel').textContent='Delete';$('#eSave').hidden=!ce;
  $('#fE').querySelectorAll('input,select').forEach(i=>i.disabled=!ce);
  syncType();$('#dlgE').showModal();
@@ -565,7 +605,7 @@ function openEntry(e,sid,ds){
 $('#grid').addEventListener('click',ev=>{
  const tg=ev.target.closest('[data-te]');if(tg){openEntry(entries.find(x=>x.id===tg.dataset.te));return}
  const c=ev.target.closest('.chip[data-e]');if(c){openEntry(entries.find(x=>x.id===c.dataset.e));return}
- const td=ev.target.closest('td.day,.drow');if(td&&canEdit())openEntry(null,td.dataset.s,td.dataset.d);
+ const td=ev.target.closest('td.day,.drow');if(td&&canEdit()){if(lockedDay(td.dataset.d)){toast(LOCKMSG);return}openEntry(null,td.dataset.s,td.dataset.d)}
 });
 $('#upcoming').addEventListener('click',ev=>{const r=ev.target.closest('tr[data-e]');if(r)openEntry(entries.find(x=>x.id===r.dataset.e))});
 $('#addleave').onclick=()=>{openEntry(null,null,todayS());$('#eType').value='holiday';syncType()};
@@ -580,6 +620,8 @@ $('#fE').addEventListener('submit',async ev=>{
   days:t==='toil_earned'?Number($('#eDays').value)||1:null,toil_for:t==='toil'?$('#eFor').value||null:null,
   start_time:timed?$('#eStart').value||null:null,end_time:timed?$('#eEnd').value||null:null,break_mins:timed?Number($('#eBrk').value)||0:0,location:timed?$('#eSite').value.trim()||null:null};
  if(!row.staff_id||!from)return;
+ if(lockedEntry(row)){toast(LOCKMSG);return}
+ if(t==='toil_earned'&&entries.some(x=>x.kind==='toil_earned'&&x.staff_id===row.staff_id&&x.date_from===from&&x.id!==editing?.id)){toast((sById(row.staff_id)?.name||'This person')+' already has TOIL earned for '+fmtL(parse(from))+'.');return}
  $('#dlgE').close();
  let res;
  if(editing)res=await sb.from('entries').update(row).eq('id',editing.id);
@@ -646,7 +688,7 @@ $('#fR').addEventListener('submit',async ev=>{ev.preventDefault();const me=mySta
  toast(reqKind==='sick'?'Reported. Please also message Angelika and Florence before your shift.':'Request sent. Wait for approval before booking.');await load()});
 $('#v-requests').addEventListener('click',async ev=>{
  const a=ev.target.closest('[data-app],[data-dec]');
- if(a){const id=a.dataset.app||a.dataset.dec;const st=a.dataset.app?'approved':'declined';
+ if(a){const id=a.dataset.app||a.dataset.dec;if(lockedEntry(entries.find(x=>x.id===id))){toast(LOCKMSG);return}const st=a.dataset.app?'approved':'declined';
   const r=await sb.from('entries').update({status:st,decided_by:profile.id,decided_at:new Date().toISOString()}).eq('id',id);
   if(r.error)return fail(r.error);toast(st==='approved'?'Approved':'Declined');await load();return}
  const c=ev.target.closest('[data-cancel]');
