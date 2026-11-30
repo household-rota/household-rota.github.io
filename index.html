@@ -361,9 +361,13 @@ const fail=(err,what)=>{console.error(err);const m=String(err?.message||'');toas
 async function boot(){
  if(!cfg.supabaseUrl||!cfg.supabaseKey||cfg.supabaseKey.includes('PASTE')){showLogin('The app is not connected yet: add the Supabase key to config.js.');return}
  if(!window.supabase){showLogin('Could not load. Check your internet connection and reopen the app.');return}
- sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+ const invited=/type=(invite|recovery|signup)/.test(location.hash);
+ const linkErr=/error_description=([^&]+)/.exec(location.hash);
+ sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data}=await sb.auth.getSession();
- if(data.session)await startApp();else showLogin();
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ if(data.session){await startApp();if(invited){$('#pNew').value='';$('#pNew2').value='';$('#pMsg').textContent='Welcome. Choose a password so you can sign in next time.';$('#dlgP').showModal()}}
+ else showLogin(linkErr?'This invitation link has expired or was already used. Ask Angelika or Florence for a new one.':'');
 }
 function showLogin(msg){$('#app').hidden=true;$('#login').hidden=false;$('#lMsg').textContent=msg||''}
 $('#fL').addEventListener('submit',async ev=>{ev.preventDefault();if(!sb)return;$('#lMsg').textContent='Signing in…';
