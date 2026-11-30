@@ -138,7 +138,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </section>
 
 <div id="app" hidden>
-<header><div class="top"><h1 class="brand"><img src="icon-192.png?v=3" alt="" width="34" height="34">HSKP Rota</h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
+<header><div class="top"><h1 class="brand"><img src="icon-192.png?v=3" alt="HSKP Rota" width="40" height="40"><span id="brandTitle">Housekeeping Team Schedule</span></h1><select id="teamSel" aria-label="Team" hidden></select><button class="lnk" id="pwBtn">Password</button><button class="lnk" id="signout">Sign out</button></div>
 <p class="sub" id="sub"></p>
 <nav><button data-v="rota" aria-current="true">Rota</button><button data-v="requests">Requests<span class="badge" id="badge" hidden></span></button><button data-v="leave">Holidays</button><button data-v="team">Team</button><button data-v="shifts">Shifts</button><button data-v="activity" hidden id="navAct">Activity</button><button data-v="logins" hidden id="navLogins">Logins</button><button data-v="help">Help</button></nav></header>
 <main>
@@ -661,7 +661,7 @@ function renderRequests(){
 }
 function render(){
  const t=teams.find(x=>x.id===team);
- $('#sub').textContent=(t?t.name+' team':'')+(t?.timezone?' · times are '+(t.timezone==='Europe/Athens'?'Athens':'UK')+' time':'')+(canEdit()?'':' · view only');
+ $('#brandTitle').textContent=(t?t.name+' ':'')+'Housekeeping Team Schedule';$('#sub').textContent='HSKP Rota'+(t?.timezone?' · times are '+(t.timezone==='Europe/Athens'?'Athens':'UK')+' time':'')+(canEdit()?'':' · view only');
  document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());document.querySelectorAll('.adm').forEach(b=>b.hidden=!isAdmin());
  $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  const np=canEdit()?entries.filter(e=>e.status==='pending').length:0;$('#badge').hidden=!np;$('#badge').textContent=np;
