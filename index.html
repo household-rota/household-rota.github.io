@@ -77,6 +77,7 @@ td.hrs.red{background:light-dark(#fbe9e7,#3e2320)}td.hrs.red .x{background:#c039
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.seg button{flex:1;min-width:110px;border:1px solid #cfd5e1;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;color:#253A62;cursor:pointer}.seg button small{display:block;font-size:12px;color:#6b7385}.seg button[aria-pressed=true]{background:#253A62;color:#fff;border-color:#253A62}.seg button[aria-pressed=true] small{color:#d6deec}
 .shgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.shcard{border:1px solid #e1e5ec;border-radius:12px;overflow:hidden;background:#fff}.shcard header{background:#253A62;color:#fff;padding:10px 12px}.shcard header b{font-size:17px}.shcard header span{float:right;font-size:15px}.shcard header small{display:block;color:#D8A5A0;font-size:12px;margin-top:2px}
 .shcard ul{list-style:none;margin:0;padding:0}.shcard li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:8px 12px;border-top:1px solid #eef0f4;font-size:14px;line-height:1.4}.shcard ul.resp li{grid-template-columns:1fr;padding-left:28px;position:relative}.shcard ul.resp li:before{content:'';position:absolute;left:13px;top:15px;width:6px;height:6px;border-radius:50%;background:#D8A5A0}
+.shcard ul.resp li.anc{background:#f7f1ef;padding-left:12px;grid-template-columns:52px 1fr;gap:8px}.shcard ul.resp li.anc:before{display:none}.shcard .at{font-size:12px;font-weight:600;color:#253A62;background:#e3e9f4;border-radius:6px;padding:1px 6px;height:fit-content;text-align:center}.shcard ul.resp li.all{background:#eef2f9;font-style:italic;color:#253A62}
 .shcard li time{color:#6b7385;font-size:13px}.shcard li.brk{background:#fbf0c9;color:#7a5a00}.dtag{display:inline-block;background:#D8A5A0;color:#253A62;border-radius:6px;padding:0 5px;font-size:12px;font-weight:600;margin-right:3px}
 .shh{font-size:17px;color:#253A62;margin:22px 0 6px}.shrules{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.shrules li{margin:4px 0}
 .brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:8px;flex:none;box-shadow:0 0 0 1.5px rgba(216,165,160,.7)}.loginlogo{display:block;border-radius:22px;margin:0 0 14px;box-shadow:0 2px 10px rgba(37,58,98,.18)}
@@ -505,7 +506,7 @@ full:{title:'Full-team day',note:'All three on. Busiest days. One big job per da
 ['12:25-12:55','Set table for 13:00 lunch. Help Adriane with lunch if asked.'],
 ['12:55-13:35','Attend to family lunch. Move laundry on.'],
 ['13:35-14:00','Mon & Fri: clean nanny bedroom and bathroom if nanny is staying. Otherwise sweep and clean terraces (weather permitting).'],
-['14:00-15:00','Clear lunch, clean dining room and kitchen, dishes. Continue laundry.'],
+['14:00-15:00','Clear lunch, clean dining room and kitchen, dishes. Then first-floor upkeep: kitchen, dining, living and play spaces, entrance, corridors, guest WC. Shoes, stroller and coats when the family returns.'],
 ['15:00-15:30','BREAK'],
 ['15:30-17:00','Fri: polish all copper pots and pans, send a photo to the housekeeping group. Mon & Thu: bed linen loads, lower-ground upkeep, outstanding cleaning.'],
 ['17:00-17:50','Full turndown of all bedrooms, finished before 18:00: curtains, low lights, beds turned down halfway, pyjamas and plush toys on children\'s beds, water by children\'s beds, lavender mist.'],
@@ -513,11 +514,12 @@ full:{title:'Full-team day',note:'All three on. Busiest days. One big job per da
 ['18:05-18:20','Exterior lights on. Set the dinner table.'],
 ['18:20-18:30','Handover to Late: laundry status and anything outstanding. Leave the laundry tidy.']]},
 {name:'Late',time:'14:00-20:30',brk:'16:30-16:50 (20 min)',tasks:[
+['ALL','Throughout the shift: keep the house, especially the first floor, tidy and presentable.'],
 ['14:00-14:15','Handover from Early. Check priorities with Adriane.'],
 ['14:15-14:40','Prepare family green juice and clean the juicer.'],
 ['14:40-16:30','Iron, fold and return clean laundry to rooms. Mon & Thu: fold and put away bed linen. Ask before handling the principals\' clothing.'],
 ['16:30-16:50','BREAK'],
-['16:50-18:15','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: ironing and evening upkeep.'],
+['16:50-18:15','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: sweep and clean the terraces (weather permitting), then ironing and evening upkeep.'],
 ['18:15-18:40','Help Adriane with dinner prep. First-floor tidy.'],
 ['18:40-19:00','Check dinner readiness; assist with serving.'],
 ['19:00-19:50','Dinner support. Keep the first floor presentable; tidy bathrooms after the children\'s baths.'],
@@ -541,6 +543,7 @@ two:{title:'Two-person day',note:'One housekeeper off. Daily standards and meals
 ['14:30-16:15','Laundry, first-floor upkeep, shoes, stroller and coats when the family returns.'],
 ['16:15-16:30','Handover to Late.']]},
 {name:'Late',time:'12:00-20:30',brk:'15:30-16:00 (30 min)',tasks:[
+['ALL','Throughout the shift: keep the house, especially the first floor, tidy and presentable.'],
 ['12:00-12:15','Check priorities with Adriane. Check laundry.'],
 ['12:15-13:00','Lower-ground communal areas and stairs. Wed: nanny bedroom and bathroom if nanny is staying.'],
 ['13:00-14:30','Ironing, fold and return laundry. Guest WC check.'],
@@ -572,6 +575,7 @@ sun:{title:'Sunday half day',note:'Everyone works a short shift. Keep the house 
 ['16:00-16:50','Full turndown of all bedrooms before leaving.'],
 ['16:50-17:00','Fridge and grocery check; handover to Late.']]},
 {name:'Late',time:'15:30-20:30',brk:'No break (5 hours)',tasks:[
+['ALL','Throughout the shift: keep the house, especially the first floor, tidy and presentable.'],
 ['15:30-15:50','Family green juice; clean the juicer.'],
 ['15:50-18:30','Ironing, laundry, first-floor tidy. Exterior lights on at dusk.'],
 ['18:30-19:00','Set dinner table; assist with serving.'],
@@ -590,6 +594,14 @@ const RULES=['Work quietly around the family and the baby\'s sleep. Hoover only 
 'Shortages go to Adriane for next-morning delivery. For ad hoc orders contact Angelika or Florence.',
 'Baby naps, family meals and urgent household needs always take priority over the timings.'];
 
+const ANC={full:{Early:{'08:15-08:30':'08:15','09:10-09:30':'09:10','13:40-14:00':'14:00'},
+ Middle:{'12:25-12:55':'12:25','12:55-13:35':'13:00','17:00-17:50':'17:00','18:20-18:30':'18:20'},
+ Late:{'14:15-14:40':'14:15','18:40-19:00':'18:40','19:00-19:50':'19:00','20:00-20:20':'20:00','20:20-20:30':'20:30'}},
+two:{Day:{'08:00-08:40':'08:15','12:25-12:55':'12:25','12:55-13:30':'13:00','16:15-16:30':'16:15'},
+ Late:{'14:30-14:50':'14:30','17:00-17:50':'17:00','18:15-19:00':'18:40','19:00-19:50':'19:00','20:20-20:30':'20:30'}},
+sun:{Early:{'08:00-08:40':'08:15','12:45-13:00':'12:45'},Middle:{'12:30-13:45':'13:00','16:00-16:50':'16:00','16:50-17:00':'16:50'},
+ Late:{'18:30-19:00':'18:30','19:00-19:50':'19:00','20:20-20:30':'20:30'}}};
+
 let shKind=null;
 function renderShifts(){
  const t=teams.find(x=>x.id===team);const london=/london/i.test(t?.name||team||'');
@@ -600,7 +612,7 @@ function renderShifts(){
  const S=SCHED[shKind];$('#shNote').textContent=S.note;
  const tag=x=>esc(x).replace(/\b(Mon &amp; Thu|Mon &amp; Fri|Mon|Tue|Wed|Thu|Fri):/g,'<span class="dtag">$1</span>');
  const NM={Early:'Morning shift',Day:'Morning shift',Middle:'Middle shift',Late:'Late shift'};
- $('#shGrid').innerHTML=S.shifts.map(sh=>`<div class="shcard"><header><b>${esc(NM[sh.name]||sh.name)}</b><span>${esc(sh.time)}</span><small>Responsibilities, in order</small></header><ul class="resp">${sh.tasks.filter(([tm,tx])=>tx!=='BREAK').map(([tm,tx])=>`<li><div>${tag(tx)}</div></li>`).join('')}</ul></div>`).join('');
+ $('#shGrid').innerHTML=S.shifts.map(sh=>`<div class="shcard"><header><b>${esc(NM[sh.name]||sh.name)}</b><span>${esc(sh.time)}</span><small>Responsibilities, in order · fixed times shown</small></header><ul class="resp">${sh.tasks.filter(([tm,tx])=>tx!=='BREAK').map(([tm,tx])=>{const an=(ANC[shKind][sh.name]||{})[tm];return tm==='ALL'?`<li class="all"><div>${tag(tx)}</div></li>`:an?`<li class="anc"><span class="at">${an}</span><div>${tag(tx)}</div></li>`:`<li><div>${tag(tx)}</div></li>`}).join('')}</ul></div>`).join('');
  $('#shRules').innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join('');
 }
 $('#shSeg').addEventListener('click',ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;shKind=b.dataset.k;renderShifts()});
