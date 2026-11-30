@@ -176,7 +176,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </section>
 <section id="v-team" hidden>
  <div class="bar"><h2>Team</h2><button class="b p e" id="addstaff">Add person</button></div>
- <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Role</th><th>Rest days</th><th>Allowance</th><th class="e"></th></tr></thead><tbody id="teamBody"></tbody></table></div>
+ <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Role</th><th>Rest days<br><small style="font-weight:400;opacity:.85">family away</small></th><th>Allowance</th><th class="e"></th></tr></thead><tbody id="teamBody"></tbody></table></div>
  <h2 style="font-size:19px;margin:28px 0 10px">Client in residence</h2>
  <div class="scroll"><table class="list"><thead><tr><th>From</th><th>To</th><th>Note</th><th class="e"></th></tr></thead><tbody id="resBody"></tbody></table></div>
  <form class="mini e adm" id="fRes"><label>From<input type="date" id="resFrom" required></label><label>To<input type="date" id="resTo" required></label><label>Note<input id="resNote" autocomplete="off"></label><button class="b p">Add period</button></form>
@@ -265,7 +265,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <label>Name<input id="sName" required autocomplete="off"></label>
  <label>Role<input id="sRole" autocomplete="off"></label>
  <label>Holiday allowance (days per year)<input type="number" id="sAllow" min="0" step="0.5" inputmode="decimal"></label>
- <div><span style="font-size:14px;color:var(--mute)">Regular rest days</span><div class="wk" id="sDays"></div></div>
+ <div><span style="font-size:14px;color:var(--mute)">Rest days when the family is away</span><div style="font-size:12px;color:var(--mute)">In residence, days off follow the rota.</div><div class="wk" id="sDays"></div></div>
  <label>Order in rota<input type="number" id="sOrder" step="1" value="0" inputmode="numeric"></label>
 </div><div class="acts"><button type="button" class="b d" id="sDel">Remove</button><button type="button" class="b" data-close>Cancel</button><button class="b p">Save</button></div></form></dialog>
 <dialog id="dlgP"><form id="fP"><h3>Change password</h3><div class="f">
