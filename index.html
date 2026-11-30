@@ -111,7 +111,7 @@ table.list{border-collapse:collapse;width:100%}
 .note{color:var(--mute);font-size:14px;margin-top:10px}
 .status{padding:10px 14px;border-radius:8px;background:var(--sick);color:var(--sicki);margin-bottom:12px}
 .status:empty{display:none}
-#login{max-width:380px;margin:12vh auto 0;padding:0 20px}
+#login{max-width:380px;margin:12vh auto 0;padding:env(safe-area-inset-top) 20px 0}
 #login h1{color:var(--navy);font-size:30px;margin-bottom:6px}
 @media(prefers-color-scheme:dark){#login h1{color:#cfdaf0}}
 #login form{display:grid;gap:12px;margin-top:20px}
@@ -132,9 +132,9 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 
 <section id="login" hidden>
  <img class="loginlogo" src="icon-512.png?v=3" alt="HSKP Rota logo" width="96" height="96"><h1>HSKP Rota</h1><p style="color:var(--mute);margin:0">Sign in with the email and password you were given.</p>
- <form id="fL"><label>Email<input type="email" id="lEmail" autocomplete="username" required></label>
- <label>Password<input type="password" id="lPass" autocomplete="current-password" required></label>
- <button class="b p" style="min-height:46px">Sign in</button><p class="status" id="lMsg"></p></form>
+ <form id="fL" method="post" action="#" name="login"><label>Email<input type="email" id="lEmail" name="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+ <label>Password<input type="password" id="lPass" name="password" autocomplete="current-password" required></label>
+ <button type="submit" class="b p" style="min-height:46px">Sign in</button><p class="status" id="lMsg"></p></form>
 </section>
 
 <div id="app" hidden>
@@ -202,7 +202,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h3>How the rota works</h3>
  <p class="slogan">Six days on, one of them a short Sunday. At least one day off every week, planned with no more than six days in a row. Shifts and Saturdays shared fairly. About 40 hours a week.</p>
  <ul><li>When the family is in residence you work <b>6 days a week</b>, one of them usually a <b>short Sunday</b> of 5 hours, with at least <b>1 day off</b>.</li>
- <li>Days off are on <b>Tuesday, Wednesday or Saturday</b>. Not Monday or Thursday (bed linen), Friday (busy at 1GS) or Sunday (Adriane is off). Only one housekeeper is off each day.</li>
+ <li>Days off are on <b>Tuesday, Wednesday or Saturday</b>. Not Monday or Thursday (bed linen), Friday (Shabbat) or Sunday (Adriane is off). Only one housekeeper is off each day.</li>
  <li>Shifts change every <b>Monday</b>: Early 08:00-14:00, Middle 10:00-18:30, Late 14:00-20:30. Everyone takes turns, and nobody finishes late and starts early the next day.</li>
  <li>When someone is off, the other two work 08:00-16:30 and 12:00-20:30.</li>
  <li><b>Saturdays off are shared equally.</b> When Saturday moves to someone new, she has one Sunday off so nobody works a long run.</li>
