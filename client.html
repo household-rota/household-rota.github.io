@@ -95,11 +95,11 @@ function render(){
  const rows=dayRows(sel),on=rows.filter(r=>r.on).sort((a,b)=>a.from.localeCompare(b.from)),off=rows.filter(r=>!r.on);
  const isToday=ss===ts,hm=pad(now().getHours())+':'+pad(now().getMinutes());
  const inNow=isToday?on.filter(r=>r.place==='1GS'&&r.from<=hm&&r.to>hm):[];
- const at=on.filter(r=>r.place==='1GS'),away=on.filter(r=>r.place!=='1GS');
+ const gs={};on.forEach(r=>{if(!gs[r.place]||r.from<gs[r.place])gs[r.place]=r.from});
  const row=(r,i,a)=>`<div class="row${i&&a[i-1].place!==r.place?' gap':''}"><div class="pl">${esc(r.place)}</div><div class="n">${esc(r.name)}</div><div class="h">${esc(r.hrs)}</div></div>`;
  $('#day').innerHTML=`<div class="card"><h2>${isToday?'Today, ':''}${DL[sel.getDay()]} ${sel.getDate()} ${MN[sel.getMonth()]}</h2>`+
   (off.length?`<div class="off"><span>Off</span><div>${[...off.filter(r=>!r.al),...off.filter(r=>r.al)].map(r=>esc(r.name)+(r.al?' <em>(AL)</em>':'')).join(', ')}</div></div>`:'')+
-  [...at,...away.sort((x,y)=>x.place.localeCompare(y.place)||x.from.localeCompare(y.from))].map(row).join('')+
+  on.slice().sort((x,y)=>gs[x.place].localeCompare(gs[y.place])||x.place.localeCompare(y.place)||x.from.localeCompare(y.from)).map(row).join('')+
   (!rows.length?'<div class="msg">Nobody scheduled</div>':'')+'</div>';
 }
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;sel=new Date(b.dataset.d+'T12:00:00');render()});
