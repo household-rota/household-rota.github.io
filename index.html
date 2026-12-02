@@ -248,6 +248,10 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <div class="bar"><h2>Logins</h2></div>
  <p class="note" style="margin-top:0">Create logins in Supabase (Authentication, Add user), then link each one to their name on the rota here, which also sets their team. Staff see their own team and send requests. Managers can also edit their team's rota and approve requests. Admins see and edit everything.</p>
  <div class="scroll"><table class="list"><thead><tr><th>Name or email</th><th>Team</th><th>Access</th><th>Name on rota</th></tr></thead><tbody id="loginBody"></tbody></table></div>
+ <h3 style="color:#253A62;margin:22px 0 6px">Client link</h3>
+ <p class="note" style="margin-top:0">A private link to the simple "Who's in" page, no sign-in needed. Anyone with the link can see who is working and when, so share it only with the client. Making a new link switches the old one off.</p>
+ <div id="clinkBox" class="note">Loading…</div>
+ <div class="acts" style="margin-top:8px"><button class="b p" id="clCopy">Copy link</button><button class="b" id="clOpen">Open</button><button class="b" id="clNew">Make new link</button></div>
 </section>
 </main></div>
 
@@ -657,6 +661,22 @@ $('#cPrev').onclick=()=>{cweek=addDays(cweek||monday(new Date()),-7);renderClien
 $('#cNext').onclick=()=>{cweek=addDays(cweek||monday(new Date()),7);renderClient()};
 $('#cToday').onclick=()=>{cweek=monday(new Date());renderClient()};
 
+
+/* ---------- client link ---------- */
+let clink=null;
+async function loadClientLink(){
+ const {data,error}=await sb.from('client_links').select('token,created_at').eq('team_id',team).eq('active',true).order('created_at',{ascending:false}).limit(1);
+ clink=!error&&data&&data[0]?location.origin+location.pathname.replace(/[^/]*$/,'')+'client.html?k='+data[0].token:null;
+ $('#clinkBox').textContent=clink?'Active link created '+fmt(new Date(data[0].created_at))+'.':'No link yet. Tap Make new link.';
+}
+$('#clCopy').onclick=async()=>{if(!clink)return toast('No link yet.');try{await navigator.clipboard.writeText(clink);toast('Link copied')}catch{prompt('Copy this link:',clink)}};
+$('#clOpen').onclick=()=>{if(clink)window.open(clink,'_blank')};
+$('#clNew').onclick=async()=>{if(clink&&!confirm('Make a new link? The old one will stop working.'))return;
+ const b=new Uint8Array(24);crypto.getRandomValues(b);const tok=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+ await sb.from('client_links').update({active:false}).eq('team_id',team).eq('active',true);
+ const {error}=await sb.from('client_links').insert({token:tok,team_id:team,label:'Client'});
+ if(error)return fail(error);await loadClientLink();toast('New link ready. Tap Copy link.')};
+
 /* ---------- activity ---------- */
 async function renderActivity(){
  const box=$('#actList');box.innerHTML='<div class="empty">Loading…</div>';
@@ -685,6 +705,7 @@ async function renderActivity(){
   h+=`<li><time>${pad(at.getHours())}:${pad(at.getMinutes())}</time><div><b>${esc((r.user_name||'Someone').split(' ')[0])}</b> · ${desc(r)}</div></li>`}
  box.innerHTML=h+'</ul>'}
 function renderLogins(){
+ loadClientLink();
  const topt=v=>`<option value="">No team</option>`+teams.map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.name)}</option>`).join('');
  const aopt=v=>['staff','manager','admin','client'].map(a=>`<option value="${a}"${a===v?' selected':''}>${a==='client'?'Client (view only)':a[0].toUpperCase()+a.slice(1)}</option>`).join('');
  const sopt=p=>{const cur=allStaff.find(s=>s.user_id===p.id);return `<option value="">Not linked</option>`+teams.map(t=>`<optgroup label="${esc(t.name)}">`+allStaff.filter(s=>s.team_id===t.id&&s.active!==false).map(s=>`<option value="${esc(s.id)}"${cur&&cur.id===s.id?' selected':''}>${esc(s.name)}</option>`).join('')+'</optgroup>').join('')};
