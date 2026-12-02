@@ -82,6 +82,8 @@ td.hrs.red{background:light-dark(#fbe9e7,#3e2320)}td.hrs.red .x{background:#c039
 .shh{font-size:17px;color:#253A62;margin:22px 0 6px}.shrules{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.shrules li{margin:4px 0}
 .brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:8px;flex:none;box-shadow:0 0 0 1.5px rgba(216,165,160,.7)}.loginlogo{display:block;border-radius:22px;margin:0 0 14px;box-shadow:0 2px 10px rgba(37,58,98,.18)}
 .slogan{background:#f4f6fa;border-left:4px solid #D8A5A0;padding:10px 12px;color:#253A62;font-size:16px;margin:6px 0 10px}
+.cday{border:1px solid #e1e5ec;border-radius:12px;margin:0 0 12px;overflow:hidden;background:#fff}.cday.today{border:2px solid #253A62}.cday h3{margin:0;padding:10px 14px;background:#f4f6fa;color:#253A62;font-size:16px;display:flex;justify-content:space-between;align-items:center}.cday h3 .resb{font-size:12px}.crow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 14px;border-top:1px solid #eef0f4;font-size:15px}.crow b{font-weight:600;color:#262626}.crow .pl{color:#6b7385;font-size:13px}.crow .hr{color:#253A62;font-weight:600;white-space:nowrap}.crow.off{color:#9aa1ad}.crow.off b{color:#9aa1ad;font-weight:400}.cgrp{padding:6px 14px 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6b7385;border-top:1px solid #eef0f4}
+body.client nav{display:none}
 .resb svg{width:11px;height:11px;vertical-align:-1px;margin-right:3px}
 .dcard h3 .resb{display:inline-block;margin:0 0 0 8px;vertical-align:1px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:5px 11px;cursor:pointer;min-height:34px}
@@ -183,6 +185,10 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h2 style="font-size:19px;margin:28px 0 10px">Preset shifts</h2>
  <div class="scroll"><table class="list"><thead><tr><th>Name</th><th>Times</th><th>Location</th><th>When</th><th class="e"></th></tr></thead><tbody id="preBody"></tbody></table></div>
  <form class="mini e" id="fPre"><label>Name<input id="preLabel" required autocomplete="off"></label><label>Start<input type="time" id="preStart" required></label><label>End<input type="time" id="preEnd" required></label><label>Location<input id="preLoc" list="sites" autocomplete="off"></label><label>When<select id="preMode"><option value="any">Any time</option><option value="residence">In residence</option><option value="away">Client away</option></select></label><button class="b p">Add preset</button></form>
+</section>
+<section id="v-client" hidden>
+ <div class="bar"><h2 id="cwk">Who's where</h2><div class="acts"><button class="b" id="cPrev" aria-label="Previous week">‹</button><button class="b" id="cToday">This week</button><button class="b" id="cNext" aria-label="Next week">›</button></div></div>
+ <div id="cDays"></div>
 </section>
 <section id="v-help" hidden>
  <div class="help">
@@ -308,6 +314,8 @@ const todayS=()=>iso(new Date());
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
 const status=m=>{$('#status').textContent=m||''};
 const isAdmin=()=>profile?.access==='admin';
+const isClient=()=>profile?.access==='client';
+let cweek=null;
 const canEdit=()=>isAdmin()||(profile?.access==='manager'&&profile.team_id===team);
 const roster=()=>staff.filter(s=>s.active!==false);
 const sById=id=>staff.find(s=>s.id===id);
@@ -397,6 +405,7 @@ async function startApp(){
  $('#teamSel').innerHTML=teams.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
  $('#teamSel').value=team;$('#teamSel').hidden=teams.length<2;
  $('#navLogins').hidden=!isAdmin();$('#navAct').hidden=!isAdmin();
+ document.body.classList.toggle('client',isClient());
  await load();
 }
 $('#teamSel').onchange=async()=>{team=$('#teamSel').value;try{localStorage.setItem('rota.team',team)}catch{};await load()};
@@ -621,6 +630,33 @@ function renderShifts(){
 }
 $('#shSeg').addEventListener('click',ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;shKind=b.dataset.k;renderShifts()});
 
+
+/* ---------- client view ---------- */
+function renderClient(){
+ if(!cweek)cweek=monday(new Date());
+ const days=[...Array(7)].map((_,i)=>addDays(cweek,i)),ts=todayS();
+ $('#cwk').textContent='Who\'s where · week of '+fmt(days[0]);
+ const hm=t=>String(t||'').slice(0,5);
+ $('#cDays').innerHTML=days.map(d=>{const ds=iso(d);
+  const rows=staff.filter(x=>x.active!==false).map(x=>{
+   const es=entries.filter(e=>e.staff_id===x.id&&e.status==='approved'&&covers(e,ds)&&e.kind!=='toil_earned');
+   const sh=es.filter(e=>e.kind==='shift'||e.kind==='training').sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time)));
+   if(sh.length)return {name:x.name,on:true,place:[...new Set(sh.map(e=>e.location||'1GS'))].join(', '),hrs:sh.map(e=>hm(e.start_time)+'-'+hm(e.end_time)).join(', '),start:hm(sh[0].start_time)};
+   if(es.length||restDay(x,d))return {name:x.name,on:false};
+   return null}).filter(Boolean);
+  const on=rows.filter(r=>r.on).sort((a,b)=>a.start.localeCompare(b.start)),off=rows.filter(r=>!r.on);
+  const at1=on.filter(r=>r.place==='1GS'),else_=on.filter(r=>r.place!=='1GS');
+  const row=r=>`<div class="crow"><div><b>${esc(r.name)}</b>${r.place!=='1GS'?`<div class="pl">${esc(r.place)}</div>`:''}</div><div class="hr">${esc(r.hrs)}</div></div>`;
+  return `<div class="cday${ds===ts?' today':''}"><h3><span>${DN[d.getDay()]} ${fmt(d)}${ds===ts?' · today':''}</span>${inRes(ds)?`<span class="resb">${HOUSE}In residence</span>`:''}</h3>`+
+   (at1.length?`<div class="cgrp">At 1GS</div>`+at1.map(row).join(''):'')+
+   (else_.length?`<div class="cgrp">At other properties</div>`+else_.map(row).join(''):'')+
+   (off.length?`<div class="cgrp">Off</div><div class="crow off"><div><b>${off.map(r=>esc(r.name)).join(', ')}</b></div><div></div></div>`:'')+
+   (!rows.length?'<div class="crow off"><div>Nobody scheduled</div><div></div></div>':'')+'</div>'}).join('');
+}
+$('#cPrev').onclick=()=>{cweek=addDays(cweek||monday(new Date()),-7);renderClient()};
+$('#cNext').onclick=()=>{cweek=addDays(cweek||monday(new Date()),7);renderClient()};
+$('#cToday').onclick=()=>{cweek=monday(new Date());renderClient()};
+
 /* ---------- activity ---------- */
 async function renderActivity(){
  const box=$('#actList');box.innerHTML='<div class="empty">Loading…</div>';
@@ -650,7 +686,7 @@ async function renderActivity(){
  box.innerHTML=h+'</ul>'}
 function renderLogins(){
  const topt=v=>`<option value="">No team</option>`+teams.map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.name)}</option>`).join('');
- const aopt=v=>['staff','manager','admin'].map(a=>`<option value="${a}"${a===v?' selected':''}>${a[0].toUpperCase()+a.slice(1)}</option>`).join('');
+ const aopt=v=>['staff','manager','admin','client'].map(a=>`<option value="${a}"${a===v?' selected':''}>${a==='client'?'Client (view only)':a[0].toUpperCase()+a.slice(1)}</option>`).join('');
  const sopt=p=>{const cur=allStaff.find(s=>s.user_id===p.id);return `<option value="">Not linked</option>`+teams.map(t=>`<optgroup label="${esc(t.name)}">`+allStaff.filter(s=>s.team_id===t.id&&s.active!==false).map(s=>`<option value="${esc(s.id)}"${cur&&cur.id===s.id?' selected':''}>${esc(s.name)}</option>`).join('')+'</optgroup>').join('')};
  $('#loginBody').innerHTML=profiles.map(p=>`<tr data-pid="${esc(p.id)}"><td>${esc(p.full_name||'')}</td><td><select data-f="team_id"${p.id===profile.id?' disabled':''}>${topt(p.team_id)}</select></td><td><select data-f="access"${p.id===profile.id?' disabled':''}>${aopt(p.access)}</select></td><td><select data-f="staff">${sopt(p)}</select></td></tr>`).join('')||'<tr><td colspan="4">No logins yet.</td></tr>';
 }
@@ -680,6 +716,7 @@ function renderRequests(){
 }
 function render(){
  const t=teams.find(x=>x.id===team);
+ if(isClient()){$('#brandTitle').textContent=(t?t.name+' ':'')+'Housekeeping Team';$('#sub').textContent='Who is where · times are '+(t?.timezone==='Europe/Athens'?'Athens':'UK')+' time';['rota','requests','leave','team','shifts','activity','logins','help'].forEach(x=>$('#v-'+x).hidden=true);$('#v-client').hidden=false;renderClient();return}
  $('#brandTitle').textContent=(t?t.name+' ':'')+'Housekeeping Team Schedule';$('#sub').textContent='HSKP Rota'+(t?.timezone?' · times are '+(t.timezone==='Europe/Athens'?'Athens':'UK')+' time':'')+(canEdit()?'':' · view only');
  document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());document.querySelectorAll('.adm').forEach(b=>b.hidden=!isAdmin());
  $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
