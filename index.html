@@ -745,7 +745,7 @@ function render(){
  if(isClient()){$('#brandTitle').textContent=(t?t.name+' ':'')+'Housekeeping Team';$('#sub').textContent='Who is where · times are '+(t?.timezone==='Europe/Athens'?'Athens':'UK')+' time';['rota','requests','leave','team','shifts','activity','logins','help'].forEach(x=>$('#v-'+x).hidden=true);$('#v-client').hidden=false;renderClient();return}
  $('#brandTitle').textContent=(t?t.name+' ':'')+'Housekeeping Team Schedule';$('#sub').textContent='HSKP Rota'+(t?.timezone?' · times are '+(t.timezone==='Europe/Athens'?'Athens':'UK')+' time':'')+(canEdit()?'':' · view only');
  document.querySelectorAll('.e').forEach(b=>b.hidden=!canEdit());document.querySelectorAll('.adm').forEach(b=>b.hidden=!isAdmin());
- $('#sites').innerHTML=[...new Set([...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+ $('#sites').innerHTML=[...new Set(['1GS',...Object.keys(PROPS),...presets.map(p=>p.location),...entries.map(e=>e.location)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
  const np=canEdit()?entries.filter(e=>e.status==='pending').length:0;$('#badge').hidden=!np;$('#badge').textContent=np;
  if(view==='rota')renderRota();else if(view==='requests')renderRequests();else if(view==='leave')renderLeave();else if(view==='team')renderTeam();else if(view==='logins')renderLogins();else if(view==='activity')renderActivity();else if(view==='shifts')renderShifts();
 }
