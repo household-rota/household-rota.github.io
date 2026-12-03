@@ -45,7 +45,7 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .rota td.today{background:light-dark(#fafbfd,#13203a)}
 .rota td.hrs{width:118px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .chip{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:4px 7px;margin:0 0 4px;font:inherit;font-size:13px;line-height:1.3;cursor:pointer;background:var(--navyt);color:var(--navyi)}
-.chip b{display:block;font-size:14px;white-space:nowrap}
+.chip b{display:block;font-size:14px;white-space:nowrap}.chip .plan{display:block;font-size:12px;color:var(--mute)}.chip .plan em{font-style:normal;font-weight:700;color:#a04a3f}#eAct{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}#eAct h4{margin:0;font-size:15px}#eAct .acts2{display:flex;gap:8px;flex-wrap:wrap}
 .c-holiday{background:light-dark(#e3f1e4,#1f3a26);color:light-dark(#2f6b3a,#c2e4c8)}.c-sick{background:var(--roset);color:var(--rosei)}
 .c-off,.c-rest{background:light-dark(#fbf0c9,#3d3418);color:light-dark(#7a5a00,#f1dc9a)}.c-rest{cursor:default}
 .c-toil,.c-toil_earned{background:light-dark(#eeeaf7,#2e2847);color:light-dark(#4b3f7a,#d6cdf3)}
@@ -222,7 +222,8 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <h3>TOIL (time off in lieu)</h3>
  <ul><li>Your planned rota, including 6-day weeks and short Sundays, does <b>not</b> earn TOIL.</li>
  <li><b>Bank holidays</b> are part of your holiday allowance. If you work one, you get a day back, shown in the app as TOIL.</li>
- <li>You earn TOIL when you work <b>beyond your planned rota</b>, agreed with Angelika or Florence: a day off worked = <b>1 day</b>; an extra 4 hours or more = <b>half a day</b>.</li>
+ <li>You earn TOIL when you work <b>beyond your planned rota</b>, agreed with Angelika or Florence: a day off worked = <b>1 day</b>; an extra 5 hours or more = <b>half a day</b>.</li>
+ <li>If you start or finish at a different time from the rota (for example you are sent home early), tap your shift and log your <b>actual hours</b> within 24 hours. Your weekly hours use what you actually worked.</li>
  <li>TOIL is taken when the family is away, within 3 months. Tap <b>Requests</b>, then <b>Request TOIL</b>. Choose the day you worked extra and the day you would like off.</li></ul>
  <h3>If you are sick</h3>
  <ul><li>Tap <b>Requests</b>, then <b>Report sick</b>.</li><li>Also message <b>both Angelika and Florence before your shift starts</b>.</li></ul>
@@ -264,6 +265,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <label id="eDaysL">TOIL days earned<input type="number" id="eDays" min="0.5" step="0.5" value="1" inputmode="decimal"></label>
  <label id="eHalfL" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="eHalf" style="width:auto;min-height:0">Half day</label>
  <p id="eStatus" class="note" style="margin:0" hidden></p>
+ <div id="eAct" hidden><h4>Actual hours</h4><p class="note" id="eActNote" style="margin:0"></p><div class="two"><label>Started<input type="time" id="eAS" step="900"></label><label>Finished<input type="time" id="eAE" step="900"></label></div><div class="acts2"><button type="button" class="b p" id="eActSave">Save actual hours</button><button type="button" class="b" id="eActClr">Back to planned</button><button type="button" class="b" id="eActToil" hidden>Add half day TOIL</button></div></div>
  <label id="ePresetsL">Shift<select id="ePresets"></select></label>
  <div class="two" id="eTimes"><label>Start<input type="time" id="eStart" value="09:00"></label><label>End<input type="time" id="eEnd" value="17:00"></label></div>
  <div class="two" id="eMore"><label>Break (mins)<input type="number" id="eBrk" min="0" step="5" value="0" inputmode="numeric"></label><label>Location<input id="eSite" list="sites" autocomplete="off"></label></div>
@@ -328,11 +330,13 @@ const myStaff=()=>staff.find(s=>s.user_id&&s.user_id===profile?.id);
 const forDay=(id,ds)=>entries.filter(e=>e.staff_id===id&&e.status!=='declined'&&covers(e,ds)).sort((a,b)=>String(a.start_time||'').localeCompare(String(b.start_time||'')));
 const restDay=(s,d)=>(s.rest_days||[]).includes(d.getDay());
 const mins=t=>{const p=String(t||'').split(':').map(Number);return p[0]*60+(p[1]||0)};
-function hours(e){if(!(e.kind==='shift'||e.kind==='training')||!e.start_time||!e.end_time)return 0;let m=mins(e.end_time)-mins(e.start_time);if(m<0)m+=1440;return Math.max(0,m-(Number(e.break_mins)||0))/60}
+function hours(e,planned){if(!(e.kind==='shift'||e.kind==='training')||!e.start_time||!e.end_time)return 0;const act=!planned&&e.actual_start&&e.actual_end;let m=mins(act?e.actual_end:e.end_time)-mins(act?e.actual_start:e.start_time);if(m<0)m+=1440;const br=Number(e.break_mins)||0;return Math.max(0,m-(act&&m<=360?0:br))/60}
+const hasAct=e=>!!(e&&e.actual_start&&e.actual_end);
+const extraH=e=>hasAct(e)?hours(e)-hours(e,true):0;
 const hfmt=h=>(Math.round(h*10)/10).toString().replace(/\.0$/,'');
 const EMO={off:'🛏️ ',holiday:'🌴 ',sick:'🤒 ',toil:'🔄 '};
 function label(e){const t=TYPES[e.kind]?e.kind:'shift';
- if((t==='shift'||t==='training')&&e.start_time&&e.end_time)return hm(e.start_time)+'-'+hm(e.end_time);
+ if((t==='shift'||t==='training')&&e.start_time&&e.end_time)return hasAct(e)?hm(e.actual_start)+'-'+hm(e.actual_end):hm(e.start_time)+'-'+hm(e.end_time);
  if(t==='toil_earned')return '+'+hfmt(Number(e.days)||1)+' TOIL ('+dm(e.date_from)+')';
  return (EMO[t]||'')+TYPES[t]+(e.half_day?' (half)':'')+(t==='toil'&&e.toil_for?' for '+dm(e.toil_for):'')}
 const dm=s=>{const d=parse(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)};
@@ -344,7 +348,7 @@ function chip(e,tags){const t=TYPES[e.kind]?e.kind:'shift';const pend=e.status==
  const pc=(t==='shift'||t==='training')?propColor(e.location):null;
  const sub=[pend?(t==='sick'?'To confirm':'Requested'):'',t==='training'?'Training':'',t==='toil'?'Day off in lieu':'',pc?'':e.location,(t==='toil'&&e.note==='Day off in lieu')?'':e.note].filter(Boolean).join(' · ');
  const dr=canEdit()&&!lockedEntry(e)&&e.date_from===e.date_to&&t!=='toil_earned'?' draggable="true"':'';
- return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${sub?esc(sub):''}${tags&&tags.length?tags.map(x=>`<span class="ttag" data-te="${esc(x.id)}">+${hfmt(Number(x.days)||1)} TOIL (${dm(x.date_from)})</span>`).join(''):''}</button>`}
+ return `<button class="chip c-${t}${pend?' pending':''}${pc?' prop':''}" data-e="${esc(e.id)}"${dr}${pc?` style="--pc:${pc}"`:''}>${pc?`<span class="pn"><i></i>${esc(e.location)}</span>`:''}<b>${esc(label(e))}</b>${hasAct(e)?`<span class="plan">Planned <s>${esc(hm(e.start_time)+'-'+hm(e.end_time))}</s>${extraH(e)>=5&&canEdit()?' · <em>TOIL due</em>':''}</span>`:''}${sub?esc(sub):''}${tags&&tags.length?tags.map(x=>`<span class="ttag" data-te="${esc(x.id)}">+${hfmt(Number(x.days)||1)} TOIL (${dm(x.date_from)})</span>`).join(''):''}</button>`}
 const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
 const LOCKMSG='Residence days are managed by Angelika or Florence.';
@@ -692,6 +696,7 @@ async function renderActivity(){
   if(r.action==='insert')return (n.status==='pending'?'Requested ':'Added ')+'<b>'+esc(nm(n.staff_id))+'</b> '+what(n)+', '+dl(n);
   if(r.action==='delete')return 'Deleted <b>'+esc(nm(o.staff_id))+'</b> '+what(o)+', '+dl(o);
   if(o.status!==n.status&&n.status!=='pending')return (n.status==='approved'?'Approved':'Declined')+' <b>'+esc(nm(n.staff_id))+'</b> '+what(n)+', '+dl(n);
+  if((o.actual_start||'')!==(n.actual_start||'')||(o.actual_end||'')!==(n.actual_end||''))return (n.actual_start?'Logged actual hours ':'Removed actual hours ')+'<b>'+esc(nm(n.staff_id))+'</b>, '+dl(n)+'<div class="ch">planned '+esc(hm(n.start_time)+'-'+hm(n.end_time))+(n.actual_start?' → actual '+esc(hm(n.actual_start)+'-'+hm(n.actual_end)):'')+'</div>';
   const ch=[];
   if(o.staff_id!==n.staff_id)ch.push('person '+esc(nm(o.staff_id))+' → '+esc(nm(n.staff_id)));
   if(o.date_from!==n.date_from||o.date_to!==n.date_to)ch.push('date '+dl(o)+' → '+dl(n));
@@ -812,6 +817,19 @@ $('#v-team').addEventListener('click',async ev=>{
  if(b.textContent==='Delete'){b.textContent='Tap again';return}
  const r=b.dataset.delres?await sb.from('residence').delete().eq('id',b.dataset.delres):await sb.from('shift_presets').delete().eq('id',b.dataset.delpre);
  if(r.error)return fail(r.error);toast('Deleted');await load()});
+function actWindow(e){const st=parse(e.date_from);const en=parse(e.date_to);const [h,m]=String(e.end_time||'23:59').split(':').map(Number);en.setHours(h,m||0,0,0);const now=new Date();return now>=st&&now<=new Date(en.getTime()+864e5)}
+function canAct(e){if(!e||!(e.kind==='shift'||e.kind==='training')||e.status!=='approved')return false;if(isAdmin())return true;if(canEdit())return !lockedEntry(e);const me=myStaff();return !!me&&me.id===e.staff_id&&actWindow(e)}
+function setupAct(e){const ok=canAct(e);$('#eAct').hidden=!(ok||hasAct(e));$('#eAct').querySelectorAll('input,button').forEach(i=>i.disabled=!ok);
+ if($('#eAct').hidden)return;const pl=hm(e.start_time)+'-'+hm(e.end_time);
+ $('#eAS').value=hm(e.actual_start||e.start_time);$('#eAE').value=hm(e.actual_end||e.end_time);
+ const x=extraH(e);
+ $('#eActNote').textContent=hasAct(e)?`Planned ${pl}. Actual ${hm(e.actual_start)}-${hm(e.actual_end)}${x?` (${x>0?'+':''}${hfmt(x)}h)`:''}.`:(ok?`Planned ${pl}. If you started or finished at a different time, change it here (15-minute steps).`:`Planned ${pl}.`);
+ $('#eActClr').hidden=!hasAct(e);$('#eActToil').hidden=!(canEdit()&&x>=5);
+ if(!ok&&!canEdit()&&myStaff()?.id===e.staff_id)$('#eActNote').textContent+=' Hours can be changed within 24 hours of the shift. After that, ask your manager.'}
+async function saveAct(clear){const e=editing;if(!e)return;const a=clear?null:$('#eAS').value,b=clear?null:$('#eAE').value;
+ if(!clear){if(!a||!b){toast('Enter start and finish.');return}if(b<=a){toast('Finish must be after start.');return}if(+a.slice(3)%15||+b.slice(3)%15){toast('Use 15-minute steps, e.g. 14:00 or 14:15.');return}}
+ const r=await sb.rpc('log_actual',{p_id:e.id,p_start:a,p_end:b});if(r.error)return fail(r.error);
+ $('#dlgE').close();toast(clear?'Back to planned hours':'Actual hours saved');await load()}
 function openEntry(e,sid,ds){
  const lk=e?lockedEntry(e):lockedDay(ds||todayS());if(!e&&lk&&ds){toast(LOCKMSG);return}
  const ce=canEdit()&&!lk;if(!ce&&!e)return;editing=e||null;
@@ -826,7 +844,7 @@ function openEntry(e,sid,ds){
  $('#eStatus').hidden=!(lk&&e)&&(!e||!e.status||e.status==='approved');$('#eStatus').textContent=lk&&e?LOCKMSG:e?.status==='pending'?'Status: waiting for approval (approve it in Requests).':e?.status==='declined'?'Status: declined.':'';
  $('#eDel').hidden=!e||!ce;$('#eDel').textContent='Delete';$('#eSave').hidden=!ce;
  $('#fE').querySelectorAll('input,select').forEach(i=>i.disabled=!ce);
- syncType();$('#dlgE').showModal();
+ setupAct(e);syncType();$('#dlgE').showModal();
 }
 $('#grid').addEventListener('click',ev=>{
  const tg=ev.target.closest('[data-te]');if(tg){openEntry(entries.find(x=>x.id===tg.dataset.te));return}
@@ -834,6 +852,8 @@ $('#grid').addEventListener('click',ev=>{
  const td=ev.target.closest('td.day,.drow');if(td&&canEdit()){if(lockedDay(td.dataset.d)){toast(LOCKMSG);return}openEntry(null,td.dataset.s,td.dataset.d)}
 });
 $('#upcoming').addEventListener('click',ev=>{const r=ev.target.closest('tr[data-e]');if(r)openEntry(entries.find(x=>x.id===r.dataset.e))});
+$('#eActSave').onclick=()=>saveAct(false);$('#eActClr').onclick=()=>saveAct(true);
+$('#eActToil').onclick=async()=>{const e=editing;if(!e)return;const r=await sb.from('entries').insert({team_id:e.team_id,staff_id:e.staff_id,kind:'toil_earned',date_from:e.date_from,date_to:e.date_from,days:0.5,note:'Extra hours worked'});if(r.error)return fail(r.error);$('#dlgE').close();toast('Half day TOIL added');await load()};
 $('#addleave').onclick=()=>{openEntry(null,null,todayS());$('#eType').value='holiday';syncType()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 let saving=false;
