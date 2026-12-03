@@ -353,9 +353,11 @@ const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const inRes=ds=>residence.some(r=>r.date_from<=ds&&r.date_to>=ds);
 const LOCKMSG='Residence days are managed by Angelika or Florence.';
 const lockedDay=ds=>!isAdmin()&&canEdit()&&inRes(ds);
-const lockedEntry=e=>!isAdmin()&&canEdit()&&!!e&&residence.some(r=>r.date_from<=e.date_to&&r.date_to>=e.date_from);
+const isExt=id=>!!staff.find(s=>s.id===id)?.external;
+const lockedEntry=e=>!isAdmin()&&canEdit()&&!!e&&!isExt(e.staff_id)&&residence.some(r=>r.date_from<=e.date_to&&r.date_to>=e.date_from);
 const resBadge=ds=>inRes(ds)?`<span class="resb">${HOUSE}In residence${lockedDay(ds)?'<small>Managed by Angelika or Florence</small>':''}</span>`:'';
-function weekSum(s,days,tot){let worked=0;const c={off:0,toil:0,holiday:0,sick:0};
+function weekSum(s,days,tot){if(s.external){const n=days.filter(d=>forDay(s.id,iso(d)).some(e=>e.kind==='shift'||e.kind==='training')).length;return `<td class="hrs"><div class="wsum"><b>${n?n+' day'+(n===1?'':'s')+(tot?' · '+hfmt(tot)+'h':''):'Not booked'}</b>Contractor</div></td>`}
+ let worked=0;const c={off:0,toil:0,holiday:0,sick:0};
  for(const d of days){const es=forDay(s.id,iso(d));
   if(es.some(e=>e.kind==='shift'||e.kind==='training'))worked++;
   else{const k=es.find(e=>c[e.kind]!==undefined);if(k)c[k.kind]++;else if(!es.length&&restDay(s,d))c.off++}}
@@ -371,7 +373,7 @@ function coverRow(days,list){
   return `<td class="${warn?'warn':''}"><b>${on}</b> on · ${off} off${warn?'<br>Short cover':''}</td>`}).join('')+'<td></td></tr></tfoot>'}
 const leaveDays=(e,s,y,from,to)=>workDays(s,from||e.date_from,to||e.date_to,y)*(e.half_day&&e.date_from===e.date_to?0.5:1);
 const rangeTxt=e=>e.date_from===e.date_to?fmtL(parse(e.date_from)):fmtL(parse(e.date_from))+' to '+fmtL(parse(e.date_to));
-const fail=(err,what)=>{console.error(err);const m=String(err?.message||'');toast(m.includes('RESIDENCE_LOCK')||(!isAdmin()&&m.includes('residence'))?LOCKMSG:(err?.code==='23505'||m.includes('one_toil_earned'))?'This person already has TOIL earned for that day.':(what||'Something went wrong, please try again.'));return null};
+const fail=(err,what)=>{console.error(err);const m=String(err?.message||'');const own=m.match(/(?:ACTUAL|CONTRACTOR): (.*)/);if(own){toast(own[1].charAt(0).toUpperCase()+own[1].slice(1)+'.');return null}toast(m.includes('RESIDENCE_LOCK')||(!isAdmin()&&m.includes('residence'))?LOCKMSG:(err?.code==='23505'||m.includes('one_toil_earned'))?'This person already has TOIL earned for that day.':(what||'Something went wrong, please try again.'));return null};
 
 /* ---------- auth ---------- */
 async function boot(){
@@ -453,9 +455,9 @@ function renderRota(){
  for(const s of list){let tot=0;
   h+=`<tr><th class="who">${esc(s.name)}</th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
-   const lk=lockedDay(ds);h+=`<td class="day${ds===ts?' today':''}${lk?' locked':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce&&!lk?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
+   const lk=lockedDay(ds)&&!s.external;h+=`<td class="day${ds===ts?' today':''}${lk?' locked':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce&&!lk?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
   h+=(ce?weekSum(s,days,tot):'')+'</tr>'}
- h+='</tbody>'+(ce?coverRow(days,list):'')+'</table></div><div class="days-list">';
+ h+='</tbody>'+(ce?coverRow(days,list.filter(s=>!s.external)):'')+'</table></div><div class="days-list">';
  for(const d of days){const ds=iso(d);
   h+=`<div class="dcard${ds===ts?' today':''}"><h3>${fmtL(d)}${resBadge(ds)}</h3>`;
   for(const s of list){const inner=cellInner(s,d);h+=`<div class="drow" data-s="${esc(s.id)}" data-d="${ds}"><span class="nm">${esc(s.name)}</span><div>${inner||'<span class="empty-c">Not scheduled</span>'}</div></div>`}
@@ -794,7 +796,7 @@ $('#grid').addEventListener('dragleave',ev=>{const td=ev.target.closest('td.day'
 $('#grid').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('td.drop').forEach(x=>x.classList.remove('drop'))});
 $('#grid').addEventListener('drop',async ev=>{const td=ev.target.closest('td.day');if(!td||!dragId)return;ev.preventDefault();td.classList.remove('drop');
  const e=entries.find(x=>x.id===dragId);dragId=null;if(!e||!canEdit())return;
- const sid=td.dataset.s,ds=td.dataset.d;if(sid===e.staff_id&&ds===e.date_from)return;if(lockedEntry(e)||lockedDay(ds)){toast(LOCKMSG);return}
+ const sid=td.dataset.s,ds=td.dataset.d;if(sid===e.staff_id&&ds===e.date_from)return;if(lockedEntry(e)||(lockedDay(ds)&&!isExt(sid))){toast(LOCKMSG);return}
  const target=entries.filter(x=>x.staff_id===sid&&x.status!=='declined'&&covers(x,ds));
  const same=target.filter(x=>x.date_from===x.date_to&&(x.kind==='shift'||x.kind==='training'||x.kind==='off'));
  if(same.length===1&&ds===e.date_from)return swapStaff(e,same[0]);
@@ -831,7 +833,7 @@ async function saveAct(clear){const e=editing;if(!e)return;const a=clear?null:$(
  const r=await sb.rpc('log_actual',{p_id:e.id,p_start:a,p_end:b});if(r.error)return fail(r.error);
  $('#dlgE').close();toast(clear?'Back to planned hours':'Actual hours saved');await load()}
 function openEntry(e,sid,ds){
- const lk=e?lockedEntry(e):lockedDay(ds||todayS());if(!e&&lk&&ds){toast(LOCKMSG);return}
+ const lk=e?lockedEntry(e):(lockedDay(ds||todayS())&&!isExt(sid));if(!e&&lk&&ds){toast(LOCKMSG);return}
  const ce=canEdit()&&!lk;if(!ce&&!e)return;editing=e||null;
  $('#eStaff').innerHTML=roster().map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
  $('#eTitle').textContent=e?(ce?'Edit entry':'Details'):'Add entry';
@@ -849,7 +851,7 @@ function openEntry(e,sid,ds){
 $('#grid').addEventListener('click',ev=>{
  const tg=ev.target.closest('[data-te]');if(tg){openEntry(entries.find(x=>x.id===tg.dataset.te));return}
  const c=ev.target.closest('.chip[data-e]');if(c){openEntry(entries.find(x=>x.id===c.dataset.e));return}
- const td=ev.target.closest('td.day,.drow');if(td&&canEdit()){if(lockedDay(td.dataset.d)){toast(LOCKMSG);return}openEntry(null,td.dataset.s,td.dataset.d)}
+ const td=ev.target.closest('td.day,.drow');if(td&&canEdit()){if(lockedDay(td.dataset.d)&&!isExt(td.dataset.s)){toast(LOCKMSG);return}openEntry(null,td.dataset.s,td.dataset.d)}
 });
 $('#upcoming').addEventListener('click',ev=>{const r=ev.target.closest('tr[data-e]');if(r)openEntry(entries.find(x=>x.id===r.dataset.e))});
 $('#eActSave').onclick=()=>saveAct(false);$('#eActClr').onclick=()=>saveAct(true);
