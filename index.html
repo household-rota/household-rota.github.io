@@ -211,7 +211,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
  <p class="slogan">Six days on, one of them a short Sunday. At least one day off every week, planned with no more than six days in a row. Shifts and Saturdays shared fairly. About 40 hours a week.</p>
  <ul><li>When the family is in residence you work <b>6 days a week</b>, one of them usually a <b>short Sunday</b> of 5 hours, with at least <b>1 day off</b>.</li>
  <li>Days off are on <b>Tuesday, Wednesday or Saturday</b>. Not Monday or Thursday (bed linen), Friday (Shabbat) or Sunday (Adriane is off). Only one housekeeper is off each day.</li>
- <li>Shifts change every <b>Monday</b>: Morning 08:00-14:00, Middle 10:00-18:30, Late 14:00-20:30. Everyone takes turns, and nobody finishes late and starts early the next day.</li>
+ <li>Shifts change every <b>Monday</b>: Morning 08:00-14:00, Middle 10:00-18:00, Late 14:00-20:30. Everyone takes turns, and nobody finishes late and starts early the next day.</li>
  <li>When someone is off, the other two work 08:00-16:30 and 12:00-20:30.</li>
  <li><b>Saturdays off are shared equally.</b> When Saturday moves to someone new, she has one Sunday off so nobody works a long run.</li>
  <li>Never more than two housekeepers in the house at the same time. Your tasks are in the <b>Shifts</b> tab.</li>
@@ -520,7 +520,7 @@ full:{title:'Full-team day',note:'All three on. Busiest days. One big job per da
 ['12:05-12:45','Full clean of Erin & Loli bedroom and bathroom.'],
 ['12:45-13:40','Mon & Thu: change bed linen in the children\'s rooms (and nanny room if staying), linen to laundry. Fri: change bath mats, deep touch-up of first floor, shoes, stroller and coats.'],
 ['13:40-14:00','Final first-floor check and bins. Handover to Late at 14:00: issues, maintenance, anything outstanding.']]},
-{name:'Middle',time:'10:00-18:30',brk:'15:00-15:30 (30 min)',tasks:[
+{name:'Middle',time:'10:00-18:00',brk:'15:00-15:30 (30 min)',tasks:[
 ['10:00-10:30','Nursery clean when baby is here. Otherwise check laundry and recharge the fairy lights by the downstairs sofa.'],
 ['10:30-11:20','Full clean of master bedroom and bathroom. Mon & Thu: change master bed linen. Only take laundry from the basket.'],
 ['11:20-11:55','Full clean of Shay & Levi bedroom and bathroom.'],
@@ -533,16 +533,15 @@ full:{title:'Full-team day',note:'All three on. Busiest days. One big job per da
 ['15:00-15:30','BREAK'],
 ['15:30-17:00','Fri: polish all copper pots and pans, send a photo to the housekeeping group. Mon & Thu: bed linen loads, lower-ground upkeep, outstanding cleaning.'],
 ['17:00-17:50','Full turndown of all bedrooms, finished before 18:00: curtains, low lights, beds turned down halfway, pyjamas and plush toys on children\'s beds, water by children\'s beds, lavender mist.'],
-['17:50-18:05','Check fridge and grocery stock; tell Adriane about shortages for next-morning delivery.'],
-['18:05-18:20','Exterior lights on. Set the dinner table.'],
-['18:20-18:30','Handover to Late: laundry status and anything outstanding. Leave the laundry tidy.']]},
+['17:50-18:00','Check fridge and grocery stock; tell Adriane about shortages for next-morning delivery. Handover to Late: laundry status and anything outstanding. Leave the laundry tidy. Finish.']]},
 {name:'Late',time:'14:00-20:30',brk:'16:30-16:50 (20 min)',tasks:[
 ['ALL','Throughout the shift: keep the house, especially the first floor, tidy and presentable.'],
 ['14:00-14:15','Handover from Early. Check priorities with Adriane.'],
 ['14:15-14:40','Prepare family green juice and clean the juicer.'],
 ['14:40-16:30','Iron, fold and return clean laundry to rooms. Mon & Thu: fold and put away bed linen. Ask before handling the principals\' clothing.'],
 ['16:30-16:50','BREAK'],
-['16:50-18:15','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: sweep and clean the terraces (weather permitting), then ironing and evening upkeep.'],
+['16:50-18:00','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: sweep and clean the terraces (weather permitting), then ironing and evening upkeep.'],
+['18:00-18:15','Handover from Middle. Exterior lights on. Set the dinner table.'],
 ['18:15-18:40','Help Adriane with dinner prep. First-floor tidy.'],
 ['18:40-19:00','Check dinner readiness; assist with serving.'],
 ['19:00-19:50','Dinner support. Keep the first floor presentable; tidy bathrooms after the children\'s baths.'],
@@ -618,7 +617,7 @@ const RULES=['Work quietly around the family and the baby\'s sleep. Hoover only 
 'Baby naps, family meals and urgent household needs always take priority over the timings.'];
 
 const ANC={full:{Early:{'08:15-08:30':'08:15','09:10-09:30':'09:10','13:40-14:00':'14:00'},
- Middle:{'12:25-12:55':'12:25','12:55-13:35':'13:00','17:00-17:50':'17:00','18:20-18:30':'18:20'},
+ Middle:{'12:25-12:55':'12:25','12:55-13:35':'13:00','17:00-17:50':'17:00','17:50-18:00':'17:50'},
  Late:{'14:15-14:40':'14:15','18:40-19:00':'18:40','19:00-19:50':'19:00','20:00-20:20':'20:00','20:20-20:30':'20:30'}},
 two:{Day:{'08:00-08:40':'08:15','12:25-12:55':'12:25','12:55-13:30':'13:00','16:15-16:30':'16:15'},
  Late:{'14:30-14:50':'14:30','17:00-17:50':'17:00','18:15-19:00':'18:40','19:00-19:50':'19:00','20:20-20:30':'20:30'}},
