@@ -41,6 +41,7 @@ table.rota{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixe
 .rota th.who{width:130px;text-align:left;position:sticky;left:0;z-index:1}
 .rota tbody th.who{background:var(--bg);font-weight:700}
 .rota .role{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.rota .rn,.drow .rn{display:block;font-size:12px;font-weight:700;color:#a04a3f;white-space:normal}
 .rota td.day{height:72px;cursor:pointer;position:relative}
 .rota td.today{background:light-dark(#fafbfd,#13203a)}
 .rota td.hrs{width:118px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
@@ -275,7 +276,7 @@ input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(-
 </div><div class="acts"><button type="button" class="b d" id="eDel">Delete</button><button type="button" class="b" data-close>Close</button><button class="b p" id="eSave">Save</button></div></form></dialog>
 <dialog id="dlgS"><form id="fS"><h3 id="sTitle">Add person</h3><div class="f">
  <label>Name<input id="sName" required autocomplete="off"></label>
- <label>Role<input id="sRole" autocomplete="off"></label>
+ <label>Role<input id="sRole" autocomplete="off"></label><label>Note under name<input id="sNote" autocomplete="off" placeholder="e.g. Thursday, Frognal day"></label>
  <label>Holiday allowance (days per year)<input type="number" id="sAllow" min="0" step="0.5" inputmode="decimal"></label>
  <div><span style="font-size:14px;color:var(--mute)">Rest days when the family is away</span><div style="font-size:12px;color:var(--mute)">In residence, days off follow the rota.</div><div class="wk" id="sDays"></div></div>
  <label>Order in rota<input type="number" id="sOrder" step="1" value="0" inputmode="numeric"></label>
@@ -453,14 +454,14 @@ function renderRota(){
   return es.map(e=>chip(e)).join('')};
  let h=`<div class="scroll wide"><table class="rota"><thead><tr><th class="who">Name</th>${days.map(d=>`<th class="${iso(d)===ts?'today':''}">${fmtL(d)}${resBadge(iso(d))}</th>`).join('')}${ce?'<th class="hrs">Week</th>':''}</tr></thead><tbody>`;
  for(const s of list){let tot=0;
-  h+=`<tr><th class="who">${esc(s.name)}</th>`;
+  h+=`<tr><th class="who">${esc(s.name)}${s.rota_note?`<span class="rn">${esc(s.rota_note)}</span>`:''}</th>`;
   for(const d of days){const ds=iso(d);forDay(s.id,ds).forEach(e=>{tot+=hours(e)});
    const lk=lockedDay(ds)&&!s.external;h+=`<td class="day${ds===ts?' today':''}${lk?' locked':''}" data-s="${esc(s.id)}" data-d="${ds}">${cellInner(s,d)}${ce&&!lk?'<button class="add" aria-label="Add entry">+</button>':''}</td>`}
   h+=(ce?weekSum(s,days,tot):'')+'</tr>'}
  h+='</tbody>'+(ce?coverRow(days,list.filter(s=>!s.external)):'')+'</table></div><div class="days-list">';
  for(const d of days){const ds=iso(d);
   h+=`<div class="dcard${ds===ts?' today':''}"><h3>${fmtL(d)}${resBadge(ds)}</h3>`;
-  for(const s of list){const inner=cellInner(s,d);h+=`<div class="drow" data-s="${esc(s.id)}" data-d="${ds}"><span class="nm">${esc(s.name)}</span><div>${inner||'<span class="empty-c">Not scheduled</span>'}</div></div>`}
+  for(const s of list){const inner=cellInner(s,d);h+=`<div class="drow" data-s="${esc(s.id)}" data-d="${ds}"><span class="nm">${esc(s.name)}${s.rota_note?`<span class="rn">${esc(s.rota_note)}</span>`:''}</span><div>${inner||'<span class="empty-c">Not scheduled</span>'}</div></div>`}
   h+='</div>'}
  const used=[...new Set(entries.filter(e=>propColor(e.location)).map(e=>e.location))];
  const leg=['1GS',...Object.keys(PROPS).filter(k=>used.includes(k)),...used.filter(k=>!PROPS[k])];
@@ -506,7 +507,7 @@ function renderTeam(){const ce=canEdit();
 
 const SHIFT_DAYS={full:'Mon, Thu, Fri',two:'Tue, Wed, Sat',sun:'Sunday'};
 const SCHED={
-full:{title:'Full-team day',note:'All three on. Busiest days. One big job per day: Monday bed linen (plus the weekend laundry backlog), Thursday bed linen and shower-head descaling, Friday copper pots. Heavy and deep-clean tasks belong here.',shifts:[
+full:{title:'Full-team day',note:'All three on. Busiest days. One big job per day: Monday bed linen (plus the weekend laundry backlog) and shower-head descaling, Thursday bed linen, Friday copper pots. Heavy and deep-clean tasks belong here. Thursday is Rita\'s Frognal day: only Early and Late are at 1GS. Early picks up the master bedroom clean and laundry loads; Late does the 17:00 turndown.',shifts:[
 {name:'Early',time:'08:00-14:00',brk:'No break (6 hours)',tasks:[
 ['08:00-08:15','Exterior lights off. Stairs, dining and living lights on low, kitchen brighter. Quietly tidy kitchen, dining and living rooms.'],
 ['08:15-08:30','Set breakfast table. Empty dishwasher and put away.'],
@@ -540,7 +541,7 @@ full:{title:'Full-team day',note:'All three on. Busiest days. One big job per da
 ['14:15-14:40','Prepare family green juice and clean the juicer.'],
 ['14:40-16:30','Iron, fold and return clean laundry to rooms. Mon & Thu: fold and put away bed linen. Ask before handling the principals\' clothing.'],
 ['16:30-16:50','BREAK'],
-['16:50-18:00','Thu: descale all bathroom shower heads, rinse and check. Mon & Fri: sweep and clean the terraces (weather permitting), then ironing and evening upkeep.'],
+['16:50-18:00','Mon: descale all bathroom shower heads, rinse and check. Fri: sweep and clean the terraces (weather permitting). Thu (Rita at Frognal): full turndown of all bedrooms from 17:00. Otherwise ironing and evening upkeep.'],
 ['18:00-18:15','Handover from Middle. Exterior lights on. Set the dinner table.'],
 ['18:15-18:40','Help Adriane with dinner prep. First-floor tidy.'],
 ['18:40-19:00','Check dinner readiness; assist with serving.'],
@@ -605,7 +606,7 @@ sun:{title:'Sunday half day',note:'Everyone works a short shift. Keep the house 
 ['19:50-20:20','Clear dining, clean kitchen, start dishwasher, wipe children\'s showers.'],
 ['20:20-20:30','Lock windows, exterior doors and the first-floor door. Finish.']]}]}};
 const RULES=['Work quietly around the family and the baby\'s sleep. Hoover only when appropriate. Keep the laundry door closed.',
-'Clean bathrooms and showers daily, checking shower heads and drains. Weekly deep jobs: shower-head descaling on Thursday (Late), copper pots on Friday (Middle).',
+'Clean bathrooms and showers daily, checking shower heads and drains. Weekly deep jobs: shower-head descaling on Monday (Late), copper pots on Friday (Middle).',
 'Keep hoovers, mops and buckets out of halls and walkways. Clean and charge the handheld hoover and clean hoover heads daily to protect the rugs.',
 'Clean the guest WC at least hourly on every shift.',
 'Bed linen every Monday and Thursday. Towels every other day or as needed. Bath mats every Tuesday and Friday, and as needed.',
@@ -901,13 +902,13 @@ $('#copytxt').onclick=async()=>{
 /* ---------- staff dialog ---------- */
 $('#sDays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}">${DN[i]}</label>`).join('');
 function openStaff(s){editingS=s||null;$('#sTitle').textContent=s?'Edit person':'Add person';
- $('#sName').value=s?.name||'';$('#sRole').value=s?.job_title||'';$('#sAllow').value=s?.allowance??'';$('#sOrder').value=s?.sort_order??roster().length+1;
+ $('#sName').value=s?.name||'';$('#sRole').value=s?.job_title||'';$('#sNote').value=s?.rota_note||'';$('#sAllow').value=s?.allowance??'';$('#sOrder').value=s?.sort_order??roster().length+1;
  $('#sDays').querySelectorAll('input').forEach(c=>c.checked=(s?.rest_days||[]).includes(Number(c.value)));
  $('#sDel').hidden=!s;$('#sDel').textContent='Remove';$('#dlgS').showModal()}
 $('#addstaff').onclick=()=>openStaff(null);
 $('#teamBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-sid]');if(b)openStaff(sById(b.dataset.sid))});
 $('#fS').addEventListener('submit',async ev=>{ev.preventDefault();if(!canEdit())return;
- const row={team_id:team,name:$('#sName').value.trim(),job_title:$('#sRole').value.trim()||null,allowance:Number($('#sAllow').value)||0,sort_order:Number($('#sOrder').value)||0,rest_days:[...$('#sDays').querySelectorAll('input:checked')].map(c=>Number(c.value))};
+ const row={team_id:team,name:$('#sName').value.trim(),job_title:$('#sRole').value.trim()||null,rota_note:$('#sNote').value.trim()||null,allowance:Number($('#sAllow').value)||0,sort_order:Number($('#sOrder').value)||0,rest_days:[...$('#sDays').querySelectorAll('input:checked')].map(c=>Number(c.value))};
  if(!row.name)return;$('#dlgS').close();
  const r=editingS?await sb.from('staff').update(row).eq('id',editingS.id):await sb.from('staff').insert(row);
  if(r.error)return fail(r.error);toast('Saved');await load()});
